@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Exploring magnetic-field dependence &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Simulating tunneling spectra" href="03_tunneling.html" />
+    <link rel="prev" title="Modeling a single spin" href="01_single_spin.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" aria-current="page">Tutorials</a><a href="../api.html" >API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="01_single_spin.html">Modeling a single spin</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Exploring magnetic-field dependence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_tunneling.html">Simulating tunneling spectra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_coupled_spins.html">Modeling coupled spins</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a></li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="exploring-magnetic-field-dependence">
+<h1>Exploring magnetic-field dependence<a class="headerlink" href="#exploring-magnetic-field-dependence" title="Link to this heading">¶</a></h1>
+<p><a class="reference download internal" download="" href="../_downloads/6696368492c0eee811e5012ce90812b4/02_sweep.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">notebook</span></code></a></p>
+<p>At 2 T, the ground state of our spin-1 atom has zero spin projection along the field. What happens if we turn up the field? In this tutorial, we’ll follow the energy levels through a crossing and see how the atom’s magnetic moment changes as a different state becomes the ground state.</p>
+<section id="choosing-the-sweep-parameter">
+<h2>Choosing the sweep parameter<a class="headerlink" href="#choosing-the-sweep-parameter" title="Link to this heading">¶</a></h2>
+<p>We’ll use the same atom as in the first tutorial, with the magnetic field along the surface normal. Only <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>B</mi>
+    <mi>z</mi>
+  </msub>
+</math> changes during the sweep. The anisotropy and the <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>g</mi>
+</math> factor stay fixed.</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>H</mi>
+  <mo>=</mo>
+  <mi>D</mi>
+  <msubsup>
+    <mi>S</mi>
+    <mi>z</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <mi>E</mi>
+  <mo stretchy="false">(</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mi>x</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>−</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mi>y</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo stretchy="false">)</mo>
+  <mo>+</mo>
+  <mi>g</mi>
+  <msub>
+    <mi>μ</mi>
+    <mi>B</mi>
+  </msub>
+  <msub>
+    <mi>B</mi>
+    <mi>z</mi>
+  </msub>
+  <msub>
+    <mi>S</mi>
+    <mi>z</mi>
+  </msub>
+  <mo>.</mo>
+</math></div><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="kn">import</span> <span class="nn">spinforge</span> <span class="k">as</span> <span class="nn">sf</span>
+</pre></div>
+</div>
+<p>We’ll give <code class="docutils literal notranslate"><span class="pre">Bz</span></code> an initial value of 2 T. By passing the parameter itself to <code class="docutils literal notranslate"><span class="pre">system.field</span></code>, we can vary the field without changing the rest of the model.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">QuantumSystem</span><span class="p">()</span>
+<span class="n">atom</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">D</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;D&quot;</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">E</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;E&quot;</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">Bz</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;Bz&quot;</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">)</span>
+
+<span class="n">atom</span><span class="o">.</span><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="n">D</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="n">E</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">field</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">Bz</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sweeping-the-magnetic-field">
+<h2>Sweeping the magnetic field<a class="headerlink" href="#sweeping-the-magnetic-field" title="Link to this heading">¶</a></h2>
+<p>Let’s start at −8 T and increase the field in steps of 0.08 T. We pass <code class="docutils literal notranslate"><span class="pre">sweep()</span></code> the parameter we want to vary and the values it should take. SpinForge diagonalizes the Hamiltonian at each field and collects the results in <code class="docutils literal notranslate"><span class="pre">sweep</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fields</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">201</span><span class="p">)</span>
+<span class="n">sweep</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">Bz</span><span class="p">,</span> <span class="n">fields</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>We can now read the energies at any field in the sweep. Each row of <code class="docutils literal notranslate"><span class="pre">energies</span></code> corresponds to one field and each column to one level in order of increasing energy. Let’s compare three settings.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">energies</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">sweep</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="n">field</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">sweep</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> T    </span><span class="si">{</span><span class="n">energies</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s2"> meV&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Field after the sweep = </span><span class="si">{</span><span class="n">Bz</span><span class="o">.</span><span class="n">value</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> T&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0.0 T    [0.  0.5 0.7] meV
+2.0 T    [0.     0.3478 0.8522] meV
+8.0 T    [-0.3315  0.      1.5315] meV
+Field after the sweep = 2 T
+</pre></div>
+</div>
+<p>At 2 T we recover the energies from the first tutorial. At 8 T one level has fallen below zero. The sweep has already restored our original field, so we can return to the 2 T calculation whenever we like.</p>
+</section>
+<section id="following-an-eigenstate-through-a-crossing">
+<h2>Following an eigenstate through a crossing<a class="headerlink" href="#following-an-eigenstate-through-a-crossing" title="Link to this heading">¶</a></h2>
+<p>At −8 T, <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mi>m</mi>
+  <mo>=</mo>
+  <mn>0</mn>
+  <mo>⟩</mo>
+</math> is the first excited state. At 2 T it is the ground state. How can we follow that same ket as we change the field?</p>
+<p>By default, SpinForge numbers the states by energy at each field. With <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> we can instead follow each branch from the first point of the sweep. SpinForge compares the kets at neighboring fields and chooses the assignment that maximizes the sum of their squared overlaps.</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>P</mi>
+    <mrow>
+      <mi>i</mi>
+      <mi>j</mi>
+    </mrow>
+  </msub>
+  <mo>=</mo>
+  <mo stretchy="false">|</mo>
+  <mo>⟨</mo>
+  <msub>
+    <mi>ψ</mi>
+    <mi>i</mi>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>B</mi>
+    <mi>k</mi>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo stretchy="false">|</mo>
+  <msub>
+    <mi>ψ</mi>
+    <mi>j</mi>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <msub>
+    <mi>B</mi>
+    <mrow>
+      <mi>k</mi>
+      <mo>+</mo>
+      <mn>1</mn>
+    </mrow>
+  </msub>
+  <mo stretchy="false">)</mo>
+  <mo>⟩</mo>
+  <msup>
+    <mo stretchy="false">|</mo>
+    <mn>2</mn>
+  </msup>
+  <mo>.</mo>
+</math></div><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sweep</span><span class="o">.</span><span class="n">track_states</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Smallest matched overlap squared: </span><span class="si">{</span><span class="n">sweep</span><span class="o">.</span><span class="n">overlaps</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Smallest matched overlap squared: 0.9979
+</pre></div>
+</div>
+<p>Let’s put the two descriptions side by side. We’ll use the same colors in both panels and a common energy scale. Follow the orange line through the two crossings.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+                                  <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="n">style</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Magnetic field (T)&quot;</span><span class="p">,</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+             <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#174a83&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">,</span> <span class="s2">&quot;#359382&quot;</span><span class="p">])</span>
+<span class="n">sweep</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="s2">&quot;energy&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Energy ordering&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">style</span><span class="p">)</span>
+<span class="n">sweep</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="s2">&quot;tracked&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Eigenstate tracking&quot;</span><span class="p">,</span>
+           <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Branch 0&quot;</span><span class="p">,</span> <span class="s2">&quot;Branch 1&quot;</span><span class="p">,</span> <span class="s2">&quot;Branch 2&quot;</span><span class="p">],</span> <span class="o">**</span><span class="n">style</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper center&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.19</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/02_sweep-20-0.png"><img alt="Following an eigenstate through a crossing" src="../_images/02_sweep-20-0.png" style="width: 100%;" /></a>
+<p>On the left, orange always marks the first excited state. On the right, orange follows <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mi>m</mi>
+  <mo>=</mo>
+  <mn>0</mn>
+  <mo>⟩</mo>
+</math> at zero energy throughout the sweep. It remains branch 1 because that was its energy index at the starting field. Both panels show exactly the same energies.</p>
+<p>The smallest matched squared overlap is about 0.998 here. If it drops sharply in another model, try a finer field grid. At an exact degeneracy, the eigenvectors within the degenerate subspace can mix, so a unique assignment may be impossible. Tracking labels the computed states. It does not predict which state an atom occupies during a changing field.</p>
+</section>
+<section id="finding-the-excitation-energies">
+<h2>Finding the excitation energies<a class="headerlink" href="#finding-the-excitation-energies" title="Link to this heading">¶</a></h2>
+<p>When we measure an excitation from the ground state, we measure an energy difference. We’ll return to energy ordering so that index 0 always identifies the ground state, even beyond a crossing.</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi class="capital-greek">Δ</mi>
+  <msub>
+    <mi>E</mi>
+    <mi>n</mi>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <mi>B</mi>
+  <mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <msub>
+    <mi>E</mi>
+    <mi>n</mi>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <mi>B</mi>
+  <mo stretchy="false">)</mo>
+  <mo>−</mo>
+  <msub>
+    <mi>E</mi>
+    <mn>0</mn>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <mi>B</mi>
+  <mo stretchy="false">)</mo>
+  <mo>.</mo>
+</math></div><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">excitation</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">excitation_energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="n">sweep</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;energies&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Energy levels&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">style</span><span class="p">)</span>
+<span class="n">sweep</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;excitation_energies&quot;</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">,</span>
+           <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Magnetic field (T)&quot;</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Excitations from the ground state&quot;</span><span class="p">,</span>
+           <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;0 → 1&quot;</span><span class="p">,</span> <span class="s2">&quot;0 → 2&quot;</span><span class="p">],</span> <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#174a83&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">,</span> <span class="s2">&quot;#359382&quot;</span><span class="p">],</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/02_sweep-26-0.png"><img alt="Finding the excitation energies" src="../_images/02_sweep-26-0.png" style="width: 100%;" /></a>
+<p>The first excitation softens as we approach either crossing and grows again beyond it. We can estimate the positive crossing field by locating the smallest gap on the positive half of our grid.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gap</span> <span class="o">=</span> <span class="n">excitation</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">positive</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">values</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+<span class="n">crossing</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">positive</span><span class="p">][</span><span class="n">gap</span><span class="p">[</span><span class="n">positive</span><span class="p">]</span><span class="o">.</span><span class="n">argmin</span><span class="p">()]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Smallest sampled gap near </span><span class="si">{</span><span class="n">crossing</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> T&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Smallest sampled gap near 5.12 T
+</pre></div>
+</div>
+<p>Our grid samples the crossing near 5.12 T. The small residual gap at that field reflects the finite field step. We would need a finer sweep to locate the crossing more precisely.</p>
+<p><strong>Interactive view.</strong> With Plotly installed, we can hover over a curve to read the excitation energy at a particular field. To try it, paste these lines into a new cell.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;excitation_energies&quot;</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">backend</span><span class="o">=</span><span class="s2">&quot;plotly&quot;</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="from-the-ground-state-to-the-magnetization">
+<h2>From the ground state to the magnetization<a class="headerlink" href="#from-the-ground-state-to-the-magnetization" title="Link to this heading">¶</a></h2>
+<p>How would we recognize this crossing in a magnetic measurement? We’ll compare the moment of the ground state with the thermal average at 0.5 K. Both methods return the three Cartesian components in units of <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>μ</mi>
+    <mi>B</mi>
+  </msub>
+</math>. We’ll take the last component because our field points along <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>z</mi>
+</math>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ground</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">magnetic_moment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)[:,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">thermal</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">magnetization</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)[:,</span> <span class="mi">2</span><span class="p">]</span>
+
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">sweep</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">ground</span><span class="p">,</span> <span class="n">thermal</span><span class="p">]),</span>
+                  <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Ground state&quot;</span><span class="p">,</span> <span class="s2">&quot;0.5 K&quot;</span><span class="p">],</span>
+                  <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#174a83&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">],</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                  <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Magnetic field (T)&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Magnetic moment (μB)&quot;</span><span class="p">,</span>
+                  <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/02_sweep-34-0.png"><img alt="From the ground state to the magnetization" src="../_images/02_sweep-34-0.png" style="width: 100%;" /></a>
+<p>Between the crossings the ground state has no moment along <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>z</mi>
+</math>. Above the positive crossing, the moment approaches <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mn>2</mn>
+  <msub>
+    <mi>μ</mi>
+    <mi>B</mi>
+  </msub>
+</math>. At finite temperature both low-lying states contribute near the crossing, so the sharp jump becomes a smooth change.</p>
+<p><strong>Try it yourself.</strong> What will the magnetization look like at 2 K? Change the temperature and legend in the last cell. We can reuse the same sweep because the temperature changes the populations, while the energy levels stay fixed.</p>
+</section>
+</section>
+
+
+<div class="turn"><a href="01_single_spin.html">← Modeling a single spin</a><a href="03_tunneling.html">Simulating tunneling spectra →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Exploring magnetic-field dependence</a><ul>
+<li><a class="reference internal" href="#choosing-the-sweep-parameter">Choosing the sweep parameter</a></li>
+<li><a class="reference internal" href="#sweeping-the-magnetic-field">Sweeping the magnetic field</a></li>
+<li><a class="reference internal" href="#following-an-eigenstate-through-a-crossing">Following an eigenstate through a crossing</a></li>
+<li><a class="reference internal" href="#finding-the-excitation-energies">Finding the excitation energies</a></li>
+<li><a class="reference internal" href="#from-the-ground-state-to-the-magnetization">From the ground state to the magnetization</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

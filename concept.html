@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Concept &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="_static/site.css?v=ae2fa6c9" />
+    <script src="_static/documentation_options.js?v=cc929139"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Tutorials" href="tutorials.html" />
+    <link rel="prev" title="Getting started" href="start.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="index.html"><img src="_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="start.html" >Getting started</a><a href="#" aria-current="page">Concept</a><a href="tutorials.html" >Tutorials</a><a href="api.html" >API reference</a></nav>
+<form action="search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="start.html">Getting started</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Concept</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="concept">
+<h1>Concept<a class="headerlink" href="#concept" title="Link to this heading">¶</a></h1>
+<p>SpinForge follows the mathematical language of quantum mechanics. You define
+a quantum system, construct its Hamiltonian using physical interactions or
+quantum mechanical operators, and calculate the quantities of interest.
+Whether you investigate a single magnetic atom or a system of interacting
+spins, the workflow remains the same.</p>
+<p>Suppose you place an STM tip above one of two Fe atoms on a surface.
+Which excitations of the pair can you detect through that atom?</p>
+<p>In SpinForge, you describe the pair with a <code class="docutils literal notranslate"><span class="pre">QuantumSystem</span></code> and the
+measurement with a <code class="docutils literal notranslate"><span class="pre">TunnelJunction</span></code>. You can move the tip from one atom
+to the other or change the tunneling conductance while keeping the same
+spin Hamiltonian. Run the snippets below in order to try it yourself.</p>
+<ol class="workflow" aria-label="Modeling workflow">
+  <li><a href="#sites">Define the spins</a></li>
+  <li><a href="#hamiltonian">Build the Hamiltonian</a></li>
+  <li><a href="#observables">Find the eigenstates</a></li>
+  <li><a href="#junction">Calculate a spectrum</a></li>
+</ol><section id="quantum-systems-and-sites">
+<span id="sites"></span><h2>Quantum systems and sites<a class="headerlink" href="#quantum-systems-and-sites" title="Link to this heading">¶</a></h2>
+<p>Create a system and add two sites, each with spin 2. Use <code class="docutils literal notranslate"><span class="pre">S</span></code> for
+electronic spin, <code class="docutils literal notranslate"><span class="pre">L</span></code> for orbital angular momentum and <code class="docutils literal notranslate"><span class="pre">I</span></code> for nuclear
+spin. Specify only the degrees of freedom you want to include.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">spinforge</span> <span class="k">as</span> <span class="nn">sf</span>
+
+<span class="n">system</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">QuantumSystem</span><span class="p">()</span>
+<span class="n">fe1</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;Fe1&quot;</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">fe2</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;Fe2&quot;</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each call to <code class="docutils literal notranslate"><span class="pre">add()</span></code> returns the site you just added. When you change
+a property of <code class="docutils literal notranslate"><span class="pre">fe1</span></code>, you change it in <code class="docutils literal notranslate"><span class="pre">system</span></code>. SpinForge combines
+the five spin projections of each atom into a basis of 25 states.</p>
+</section>
+<section id="operators-and-states">
+<h2>Operators and states<a class="headerlink" href="#operators-and-states" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">fe1.local.S.z</span></code> to inspect the spin operator of the isolated atom.
+Use <code class="docutils literal notranslate"><span class="pre">fe1.S.z</span></code> when you work with the pair. It acts on the first spin
+and leaves the second unchanged. SpinForge supplies the identity on the
+other site automatically.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">fe1</span><span class="o">.</span><span class="n">local</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (5, 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fe1</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>        <span class="c1"># (25, 25)</span>
+</pre></div>
+</div>
+<p>Read the expressions below from left to right to translate an equation
+into Python. The last two rows use eigenstates, which become available
+after diagonalization.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>On paper</p></th>
+<th class="head"><p>In SpinForge</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mrow>
+      <mn>1</mn>
+      <mi>z</mi>
+    </mrow>
+  </msub>
+</math></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fe1.S.z</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mrow>
+      <mn>1</mn>
+      <mo>+</mo>
+    </mrow>
+  </msub>
+</math></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fe1.S.p</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi>S</mi>
+    <mrow>
+      <mn>1</mn>
+      <mi>z</mi>
+    </mrow>
+    <mn>2</mn>
+  </msubsup>
+</math></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fe1.S.z**2</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mn>1</mn>
+  </msub>
+  <mo>⋅</mo>
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mn>2</mn>
+  </msub>
+</math></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fe1.S.dot(fe2.S)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mi>i</mi>
+  <mo>⟩</mo>
+</math></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">system.state(i)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo>⟨</mo>
+  <mi>f</mi>
+  <mo stretchy="false">|</mo>
+</math></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">system.state(f).bra()</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="parameters-and-units">
+<h2>Parameters and units<a class="headerlink" href="#parameters-and-units" title="Link to this heading">¶</a></h2>
+<p>Give the exchange coupling J and the axial anisotropy D a name, a value
+and a unit. A <code class="docutils literal notranslate"><span class="pre">Parameter</span></code> lets you change a quantity later without
+rebuilding the model. For example, assign the same D to both atoms to
+vary their anisotropy together.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">J</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;J&quot;</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">D</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;D&quot;</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.5</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>SpinForge uses eV internally. Use <code class="docutils literal notranslate"><span class="pre">J.as_unit(&quot;eV&quot;)</span></code> to obtain a numerical
+value in eV while keeping J in meV. When you use a bare number, check the
+unit of the corresponding argument in the <a class="reference internal" href="api.html"><span class="doc">API reference</span></a>.</p>
+</section>
+<section id="constructing-the-hamiltonian">
+<span id="hamiltonian"></span><h2>Constructing the Hamiltonian<a class="headerlink" href="#constructing-the-hamiltonian" title="Link to this heading">¶</a></h2>
+<p>For this pair, include the axial anisotropy of each atom and the exchange
+interaction between them.</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>H</mi>
+  <mo>=</mo>
+  <mi>D</mi>
+  <mo stretchy="false">(</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mrow>
+      <mn>1</mn>
+      <mi>z</mi>
+    </mrow>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mrow>
+      <mn>2</mn>
+      <mi>z</mi>
+    </mrow>
+    <mn>2</mn>
+  </msubsup>
+  <mo stretchy="false">)</mo>
+  <mo>+</mo>
+  <mi>J</mi>
+  <mspace width="0.1667em">
+  </mspace>
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mn>1</mn>
+  </msub>
+  <mo>⋅</mo>
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mn>2</mn>
+  </msub>
+  <mo>.</mo>
+</math></div><p><strong>Use the built-in interactions.</strong> Assign the anisotropy to each site and
+define the exchange coupling on the pair.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fe1</span><span class="o">.</span><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="n">D</span><span class="p">)</span>
+<span class="n">fe2</span><span class="o">.</span><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="n">D</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">exchange</span><span class="p">(</span><span class="n">fe1</span><span class="p">,</span> <span class="n">fe2</span><span class="p">,</span> <span class="n">J</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Write the operator yourself.</strong> You can also translate the same equation
+directly into Python. Assigning <code class="docutils literal notranslate"><span class="pre">system.H</span></code> replaces the entire generated
+Hamiltonian. Use <code class="docutils literal notranslate"><span class="pre">system.add_term()</span></code> instead if you only want to add an
+extra interaction.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system</span><span class="o">.</span><span class="n">H</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">D</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="s2">&quot;eV&quot;</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">fe1</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">fe2</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+    <span class="o">+</span> <span class="n">J</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="s2">&quot;eV&quot;</span><span class="p">)</span> <span class="o">*</span> <span class="n">fe1</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">fe2</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+<span class="n">explicit_levels</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">H</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Return to the built-in interactions</span>
+</pre></div>
+</div>
+<p>The explicit expression uses the numerical values of D and J at the time
+you write it. Returning to the built-in interactions lets you vary the
+parameters in the following calculations.</p>
+</section>
+<section id="diagonalization-and-observables">
+<span id="observables"></span><h2>Diagonalization and observables<a class="headerlink" href="#diagonalization-and-observables" title="Link to this heading">¶</a></h2>
+<p>Call <code class="docutils literal notranslate"><span class="pre">diagonalize()</span></code> to assemble the Hamiltonian from the current site
+properties and interactions. SpinForge stores the eigenenergies and kets
+on the system. Check that the two ways of writing H give the same energies.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+<span class="n">levels</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">levels</span><span class="p">,</span> <span class="n">explicit_levels</span><span class="p">))</span>  <span class="c1"># True</span>
+</pre></div>
+</div>
+<p>Apply a field along z to lift the ground-state degeneracy. Diagonalize
+again and inspect the lowest state, labeled 0. Compare the spin projection
+of the first atom with the magnetic moment of the pair.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system</span><span class="o">.</span><span class="n">field</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># T</span>
+<span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+<span class="n">ground</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ground</span><span class="o">.</span><span class="n">bra</span><span class="p">()</span> <span class="o">@</span> <span class="n">fe1</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span> <span class="o">@</span> <span class="n">ground</span><span class="p">)</span>  <span class="c1"># ⟨0|S₁z|0⟩</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">fe1</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>  <span class="c1"># Same quantity</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">magnetic_moment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>  <span class="c1"># in Bohr magnetons</span>
+</pre></div>
+</div>
+<p>To find excitations accessible through the first atom, use its spin
+operator between eigenstates of the pair. Each row gives the final state,
+the excitation energy in meV and the summed squared matrix elements of
+the three spin components.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">system</span><span class="o">.</span><span class="n">transitions</span><span class="p">(</span><span class="n">fe1</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="s2">&quot;f&quot;</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">&quot;energy&quot;</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">&quot;total&quot;</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="exploring-parameter-dependence">
+<h2>Exploring parameter dependence<a class="headerlink" href="#exploring-parameter-dependence" title="Link to this heading">¶</a></h2>
+<p>How does the ground state change as you vary the exchange coupling?
+Sweep J from −5 to +5 meV and calculate the spin correlation at each
+point. SpinForge restores the original value of J after the sweep.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">101</span><span class="p">)</span>
+<span class="n">sweep</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+<span class="n">correlation</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="n">fe1</span><span class="p">,</span> <span class="n">fe2</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="connecting-a-tunnel-junction">
+<span id="junction"></span><h2>Connecting a tunnel junction<a class="headerlink" href="#connecting-a-tunnel-junction" title="Link to this heading">¶</a></h2>
+<p>Place the tip over Fe1 with <code class="docutils literal notranslate"><span class="pre">probe=fe1</span></code>. The tip probes one atom,
+but both atoms contribute to the eigenstates of the pair. Set the
+temperature in kelvin and the conductances in siemens.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">junction</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">TunnelJunction</span><span class="p">(</span>
+    <span class="n">system</span><span class="p">,</span> <span class="n">probe</span><span class="o">=</span><span class="n">fe1</span><span class="p">,</span> <span class="n">G_st</span><span class="o">=</span><span class="mf">10e-9</span><span class="p">,</span> <span class="n">G_ss</span><span class="o">=</span><span class="mf">40e-9</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.5</span>
+<span class="p">)</span>
+<span class="n">bias</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">junction</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span>
+    <span class="n">bias</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;steady_state&quot;</span><span class="p">,</span> <span class="n">store_rates</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>At each bias, SpinForge calculates the transition rates and balances
+excitation and relaxation to obtain stationary populations. It uses
+these populations to calculate the current and differentiates the
+current numerically to obtain <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>d</mi>
+  <mi>I</mi>
+  <mo stretchy="false">/</mo>
+  <mi>d</mi>
+  <mi>V</mi>
+</math>.</p>
+</section>
+<section id="working-with-results">
+<h2>Working with results<a class="headerlink" href="#working-with-results" title="Link to this heading">¶</a></h2>
+<p>Read the current, differential conductance and populations directly
+as arrays. Use the rates to calculate state lifetimes or investigate
+switching between two magnetic states.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">current_pA</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">current</span> <span class="o">*</span> <span class="mf">1e12</span>
+<span class="n">conductance_nS</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">dIdV</span> <span class="o">*</span> <span class="mf">1e9</span>
+<span class="n">populations</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">populations</span>
+<span class="n">zero</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">bias</span><span class="p">))</span>
+<span class="n">lifetimes</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">dynamics</span><span class="o">.</span><span class="n">state_lifetimes</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">rates</span><span class="p">()[</span><span class="n">zero</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Here <code class="docutils literal notranslate"><span class="pre">zero</span></code> selects the point closest to zero bias. Plot the spectrum
+with Matplotlib, or pass <code class="docutils literal notranslate"><span class="pre">backend=&quot;plotly&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">sf.plotting.lines</span></code>
+for an interactive figure.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">conductance_nS</span><span class="p">,</span>
+                  <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Sample bias (mV)&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;dI/dV (nS)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Look for the conductance steps near ±4.62 mV. They match the first
+transition with appreciable spin weight on Fe1, from state 0 to state 2.
+The other transition from the ground state, at 12.62 meV, lies outside
+this bias range. Extend the range to ±15 mV to include it.</p>
+<p>Explore the <a class="reference internal" href="tutorials.html"><span class="doc">Tutorials</span></a> for complete notebooks or open the
+<a class="reference internal" href="api.html"><span class="doc">API reference</span></a> for additional operators, observables and plotting options.</p>
+</section>
+</section>
+
+
+<div class="turn"><a href="start.html">← Getting started</a><a href="tutorials.html">Tutorials →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Concept</a><ul>
+<li><a class="reference internal" href="#quantum-systems-and-sites">Quantum systems and sites</a></li>
+<li><a class="reference internal" href="#operators-and-states">Operators and states</a></li>
+<li><a class="reference internal" href="#parameters-and-units">Parameters and units</a></li>
+<li><a class="reference internal" href="#constructing-the-hamiltonian">Constructing the Hamiltonian</a></li>
+<li><a class="reference internal" href="#diagonalization-and-observables">Diagonalization and observables</a></li>
+<li><a class="reference internal" href="#exploring-parameter-dependence">Exploring parameter dependence</a></li>
+<li><a class="reference internal" href="#connecting-a-tunnel-junction">Connecting a tunnel junction</a></li>
+<li><a class="reference internal" href="#working-with-results">Working with results</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="genindex.html">General index</a> &nbsp; · &nbsp; <a href="index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

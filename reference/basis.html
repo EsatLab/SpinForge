@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Basis labels &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Local Hilbert spaces" href="spaces.html" />
+    <link rel="prev" title="Operators and quantum states" href="operators.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" >Tutorials</a><a href="../api.html" aria-current="page">API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="system.html">Quantum systems and interactions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site.html">Magnetic sites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="anisotropy.html">Anisotropy tensors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stevens.html">Stevens operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Operators and quantum states</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Basis labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spaces.html">Local Hilbert spaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solution.html">Recorded eigenstates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sweep.html">Parameter sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="junction.html">Tunneling spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dynamics.html">Switching and relaxation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting.html">Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="helpers.html">Fields and rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="units.html">Units and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Physical constants</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="module-spinforge.core.basis">
+<span id="basis-labels"></span><h1>Basis labels<a class="headerlink" href="#module-spinforge.core.basis" title="Link to this heading">¶</a></h1>
+<p>Labelled local, product and eigenstate bases.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.basis.Basis">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.basis.</span></span><span class="sig-name descname"><span class="pre">Basis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'basis'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.Basis" title="Link to this definition">¶</a></dt>
+<dd><p>Label the ordered basis vectors of a finite Hilbert space.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>labels</strong> (<em>tuple</em>) – One label per basis vector in matrix order.</p></li>
+<li><p><strong>name</strong> (<em>str</em><em>, </em><em>optional</em>) – Display name for this basis.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.basis.Basis.dim">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dim</span></span><a class="headerlink" href="#spinforge.core.basis.Basis.dim" title="Link to this definition">¶</a></dt>
+<dd><p>Count the basis vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Hilbert-space dimension.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.Basis.label">
+<span class="sig-name descname"><span class="pre">label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.Basis.label" title="Link to this definition">¶</a></dt>
+<dd><p>Retrieve the label of a basis vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> (<em>int</em>) – Zero-based basis index.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Projection label or tuple of site labels.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>object</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.Basis.format_index">
+<span class="sig-name descname"><span class="pre">format_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.Basis.format_index" title="Link to this definition">¶</a></dt>
+<dd><p>Format a basis state in ket notation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> (<em>int</em>) – Zero-based basis index.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ket label with the site names and projections where available.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.Basis.format_label">
+<span class="sig-name descname"><span class="pre">format_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.Basis.format_label" title="Link to this definition">¶</a></dt>
+<dd><p>Format a basis state in ket notation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>label</strong> (<em>object</em>) – Projection or compound basis label.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ket label with the site names and projections where available.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.basis.LocalBasis">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.basis.</span></span><span class="sig-name descname"><span class="pre">LocalBasis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'basis'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">object_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.LocalBasis" title="Link to this definition">¶</a></dt>
+<dd><p>Label the ordered basis vectors of a finite Hilbert space.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>object_name</strong> (<em>str</em><em>, </em><em>optional</em>) – Site that carries this local basis.</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.basis.LocalBasis.dim">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dim</span></span><a class="headerlink" href="#spinforge.core.basis.LocalBasis.dim" title="Link to this definition">¶</a></dt>
+<dd><p>Count the basis vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Hilbert-space dimension.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.LocalBasis.format_index">
+<span class="sig-name descname"><span class="pre">format_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.LocalBasis.format_index" title="Link to this definition">¶</a></dt>
+<dd><p>Format a basis state in ket notation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> (<em>int</em>) – Zero-based basis index.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ket label with the site names and projections where available.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.LocalBasis.format_label">
+<span class="sig-name descname"><span class="pre">format_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.LocalBasis.format_label" title="Link to this definition">¶</a></dt>
+<dd><p>Format a basis state in ket notation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>label</strong> (<em>object</em>) – Projection or compound basis label.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ket label with the site names and projections where available.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.LocalBasis.label">
+<span class="sig-name descname"><span class="pre">label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.LocalBasis.label" title="Link to this definition">¶</a></dt>
+<dd><p>Retrieve the label of a basis vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> (<em>int</em>) – Zero-based basis index.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Projection label or tuple of site labels.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>object</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.basis.ProductBasis">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.basis.</span></span><span class="sig-name descname"><span class="pre">ProductBasis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'basis'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">object_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.ProductBasis" title="Link to this definition">¶</a></dt>
+<dd><p>Label the ordered basis vectors of a finite Hilbert space.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>object_names</strong> (<em>tuple</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Site names in tensor-product order. The last site varies fastest.</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.basis.ProductBasis.dim">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dim</span></span><a class="headerlink" href="#spinforge.core.basis.ProductBasis.dim" title="Link to this definition">¶</a></dt>
+<dd><p>Count the basis vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Hilbert-space dimension.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.ProductBasis.format_index">
+<span class="sig-name descname"><span class="pre">format_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.ProductBasis.format_index" title="Link to this definition">¶</a></dt>
+<dd><p>Format a basis state in ket notation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> (<em>int</em>) – Zero-based basis index.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ket label with the site names and projections where available.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.ProductBasis.format_label">
+<span class="sig-name descname"><span class="pre">format_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.ProductBasis.format_label" title="Link to this definition">¶</a></dt>
+<dd><p>Format a basis state in ket notation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>label</strong> (<em>object</em>) – Projection or compound basis label.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ket label with the site names and projections where available.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.ProductBasis.label">
+<span class="sig-name descname"><span class="pre">label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.ProductBasis.label" title="Link to this definition">¶</a></dt>
+<dd><p>Retrieve the label of a basis vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> (<em>int</em>) – Zero-based basis index.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Projection label or tuple of site labels.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>object</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.basis.EigenBasis">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.basis.</span></span><span class="sig-name descname"><span class="pre">EigenBasis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'basis'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Hamiltonian'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.EigenBasis" title="Link to this definition">¶</a></dt>
+<dd><p>Label the ordered basis vectors of a finite Hilbert space.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>source</strong> (<em>str</em><em>, </em><em>optional</em>) – Identifier for the Hamiltonian solution that defines the
+eigenvectors.</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.basis.EigenBasis.dim">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dim</span></span><a class="headerlink" href="#spinforge.core.basis.EigenBasis.dim" title="Link to this definition">¶</a></dt>
+<dd><p>Count the basis vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Hilbert-space dimension.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.EigenBasis.format_index">
+<span class="sig-name descname"><span class="pre">format_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.EigenBasis.format_index" title="Link to this definition">¶</a></dt>
+<dd><p>Format a basis state in ket notation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> (<em>int</em>) – Zero-based basis index.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ket label with the site names and projections where available.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.EigenBasis.format_label">
+<span class="sig-name descname"><span class="pre">format_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.EigenBasis.format_label" title="Link to this definition">¶</a></dt>
+<dd><p>Format a basis state in ket notation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>label</strong> (<em>object</em>) – Projection or compound basis label.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ket label with the site names and projections where available.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.basis.EigenBasis.label">
+<span class="sig-name descname"><span class="pre">label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.basis.EigenBasis.label" title="Link to this definition">¶</a></dt>
+<dd><p>Retrieve the label of a basis vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>index</strong> (<em>int</em>) – Zero-based basis index.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Projection label or tuple of site labels.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>object</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+<div class="turn"><a href="operators.html">← Operators and quantum states</a><a href="spaces.html">Local Hilbert spaces →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Basis labels</a><ul>
+<li><a class="reference internal" href="#spinforge.core.basis.Basis"><code class="docutils literal notranslate"><span class="pre">Basis</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.basis.Basis.dim"><code class="docutils literal notranslate"><span class="pre">Basis.dim</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.Basis.label"><code class="docutils literal notranslate"><span class="pre">Basis.label()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.Basis.format_index"><code class="docutils literal notranslate"><span class="pre">Basis.format_index()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.Basis.format_label"><code class="docutils literal notranslate"><span class="pre">Basis.format_label()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.core.basis.LocalBasis"><code class="docutils literal notranslate"><span class="pre">LocalBasis</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.basis.LocalBasis.dim"><code class="docutils literal notranslate"><span class="pre">LocalBasis.dim</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.LocalBasis.format_index"><code class="docutils literal notranslate"><span class="pre">LocalBasis.format_index()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.LocalBasis.format_label"><code class="docutils literal notranslate"><span class="pre">LocalBasis.format_label()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.LocalBasis.label"><code class="docutils literal notranslate"><span class="pre">LocalBasis.label()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.core.basis.ProductBasis"><code class="docutils literal notranslate"><span class="pre">ProductBasis</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.basis.ProductBasis.dim"><code class="docutils literal notranslate"><span class="pre">ProductBasis.dim</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.ProductBasis.format_index"><code class="docutils literal notranslate"><span class="pre">ProductBasis.format_index()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.ProductBasis.format_label"><code class="docutils literal notranslate"><span class="pre">ProductBasis.format_label()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.ProductBasis.label"><code class="docutils literal notranslate"><span class="pre">ProductBasis.label()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.core.basis.EigenBasis"><code class="docutils literal notranslate"><span class="pre">EigenBasis</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.basis.EigenBasis.dim"><code class="docutils literal notranslate"><span class="pre">EigenBasis.dim</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.EigenBasis.format_index"><code class="docutils literal notranslate"><span class="pre">EigenBasis.format_index()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.EigenBasis.format_label"><code class="docutils literal notranslate"><span class="pre">EigenBasis.format_label()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.basis.EigenBasis.label"><code class="docutils literal notranslate"><span class="pre">EigenBasis.label()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

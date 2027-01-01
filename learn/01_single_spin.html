@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Modeling a single spin &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Exploring magnetic-field dependence" href="02_sweep.html" />
+    <link rel="prev" title="Tutorials" href="../tutorials.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" aria-current="page">Tutorials</a><a href="../api.html" >API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Modeling a single spin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_sweep.html">Exploring magnetic-field dependence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_tunneling.html">Simulating tunneling spectra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_coupled_spins.html">Modeling coupled spins</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a></li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="modeling-a-single-spin">
+<h1>Modeling a single spin<a class="headerlink" href="#modeling-a-single-spin" title="Link to this heading">¶</a></h1>
+<p><a class="reference download internal" download="" href="../_downloads/233734886a59ee88226d48bf6fa7d929/01_single_spin.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">notebook</span></code></a></p>
+<p>In this tutorial, we’ll use SpinForge to model a single magnetic atom on a surface. We’ll build its spin Hamiltonian, calculate the energies of its spin excitations and explore how the surface influences the eigenstates.</p>
+<p>As an example, we’ll consider an atom with spin <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>S</mi>
+  <mo>=</mo>
+  <mn>1</mn>
+</math>. We’ll describe its environment in two ways. First, we’ll specify the magnetic anisotropy and the applied field. Then we’ll write the same Hamiltonian directly in terms of spin operators.</p>
+<section id="creating-a-quantum-system">
+<h2>Creating a quantum system<a class="headerlink" href="#creating-a-quantum-system" title="Link to this heading">¶</a></h2>
+<p>Let’s begin by importing SpinForge. We’ll also use NumPy to work with the Hamiltonian matrix and Matplotlib to display the energy levels.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="kn">import</span> <span class="nn">spinforge</span> <span class="k">as</span> <span class="nn">sf</span>
+</pre></div>
+</div>
+<p>We start with an empty <code class="docutils literal notranslate"><span class="pre">QuantumSystem</span></code> and add our atom with <code class="docutils literal notranslate"><span class="pre">add()</span></code>. We’ll call it A and choose a Landé factor of <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>g</mi>
+  <mo>=</mo>
+  <mn>2</mn>
+</math>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">QuantumSystem</span><span class="p">()</span>
+<span class="n">g</span> <span class="o">=</span> <span class="mf">2.0</span>
+<span class="n">atom</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="n">g</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>SpinForge constructs the Hilbert space and the spin operators for us. For a spin of 1, we have three possible projections along the <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>z</mi>
+</math>-axis. We’ll take this axis along the surface normal and use the basis <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mo>+</mo>
+  <mn>1</mn>
+  <mo>⟩</mo>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mn>0</mn>
+  <mo>⟩</mo>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mo>−</mo>
+  <mn>1</mn>
+  <mo>⟩</mo>
+</math> throughout.</p>
+</section>
+<section id="defining-the-hamiltonian">
+<h2>Defining the Hamiltonian<a class="headerlink" href="#defining-the-hamiltonian" title="Link to this heading">¶</a></h2>
+<p>When a magnetic atom adsorbs on a surface, its interaction with the surrounding atoms can give rise to magnetic anisotropy. We describe this effect with an axial anisotropy parameter <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>D</mi>
+</math> and a transverse anisotropy parameter <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>E</mi>
+</math>. We also apply a magnetic field <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>B</mi>
+    <mi>z</mi>
+  </msub>
+</math> perpendicular to the surface.</p>
+<p>With these three contributions, our Hamiltonian takes the form</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>H</mi>
+  <mo>=</mo>
+  <mi>D</mi>
+  <msubsup>
+    <mi>S</mi>
+    <mi>z</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <mi>E</mi>
+  <mo stretchy="false">(</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mi>x</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>−</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mi>y</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo stretchy="false">)</mo>
+  <mo>+</mo>
+  <mi>g</mi>
+  <msub>
+    <mi>μ</mi>
+    <mi>B</mi>
+  </msub>
+  <msub>
+    <mi>B</mi>
+    <mi>z</mi>
+  </msub>
+  <msub>
+    <mi>S</mi>
+    <mi>z</mi>
+  </msub>
+  <mo>.</mo>
+</math></div><p>We’ll use <code class="docutils literal notranslate"><span class="pre">sf.Parameter</span></code> to give each quantity a name, a value and a unit. This lets us change one quantity later and see how it affects the spin states.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">D</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;D&quot;</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">E</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;E&quot;</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">Bz</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;Bz&quot;</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The anisotropy belongs to the atom, so we assign it to <code class="docutils literal notranslate"><span class="pre">atom.anisotropy</span></code>. We apply the field to the system by specifying its three Cartesian components in <code class="docutils literal notranslate"><span class="pre">system.field</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">atom</span><span class="o">.</span><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="n">D</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="n">E</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">field</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">Bz</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="calculating-the-eigenenergies-and-eigenstates">
+<h2>Calculating the eigenenergies and eigenstates<a class="headerlink" href="#calculating-the-eigenenergies-and-eigenstates" title="Link to this heading">¶</a></h2>
+<p>Now that we’ve defined the interactions, we can ask SpinForge to assemble and diagonalize the Hamiltonian. The system stores the resulting matrix, eigenenergies and eigenstates.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>We can check what went into the calculation with <code class="docutils literal notranslate"><span class="pre">system.summary()</span></code>. For a quick list of the terms in the Hamiltonian, we can also ask the Hamiltonian itself.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">H</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>QuantumSystem | 3 states | field=(0.0, 0.0, 2.0) T | current solution=True
+A | Spin(S=1) Sz | g={&#39;S&#39;: [[2.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 2.0]]}
+local field=(0.0, 0.0, 0.0) T | effective field=[0. 0. 2.] T
+anisotropy=K=[[ 0.0001  0.      0.    ]
+ [ 0.     -0.0001  0.    ]
+ [ 0.      0.      0.0006]] eV, Stevens={}, offset=0
+H (3 states, eV): A Zeeman, A anisotropy
+</pre></div>
+</div>
+<p>Before we look at the energies, let’s see how the three terms enter the matrix. In our chosen basis, we expect</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>H</mi>
+  <mo>=</mo>
+  <mrow>
+    <mo>(</mo>
+    <mtable>
+      <mtr>
+        <mtd>
+          <mi>D</mi>
+          <mo>+</mo>
+          <mi>g</mi>
+          <msub>
+            <mi>μ</mi>
+            <mi>B</mi>
+          </msub>
+          <msub>
+            <mi>B</mi>
+            <mi>z</mi>
+          </msub>
+        </mtd>
+        <mtd>
+          <mn>0</mn>
+        </mtd>
+        <mtd>
+          <mi>E</mi>
+        </mtd>
+      </mtr>
+      <mtr>
+        <mtd>
+          <mn>0</mn>
+        </mtd>
+        <mtd>
+          <mn>0</mn>
+        </mtd>
+        <mtd>
+          <mn>0</mn>
+        </mtd>
+      </mtr>
+      <mtr>
+        <mtd>
+          <mi>E</mi>
+        </mtd>
+        <mtd>
+          <mn>0</mn>
+        </mtd>
+        <mtd>
+          <mi>D</mi>
+          <mo>−</mo>
+          <mi>g</mi>
+          <msub>
+            <mi>μ</mi>
+            <mi>B</mi>
+          </msub>
+          <msub>
+            <mi>B</mi>
+            <mi>z</mi>
+          </msub>
+        </mtd>
+      </mtr>
+    </mtable>
+    <mo>)</mo>
+  </mrow>
+  <mo>.</mo>
+</math></div><p>We can compare this expression with the matrix in <code class="docutils literal notranslate"><span class="pre">system.H.matrix</span></code>. SpinForge stores energies in eV, so we multiply by 1,000 to display the entries in meV.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">H</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">H</span><span class="o">.</span><span class="n">matrix</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Hamiltonian (meV)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">real_if_close</span><span class="p">(</span><span class="mi">1000</span> <span class="o">*</span> <span class="n">H</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Hamiltonian (meV)
+[[0.83154 0.      0.1    ]
+ [0.      0.      0.     ]
+ [0.1     0.      0.36846]]
+</pre></div>
+</div>
+<p>The field raises the diagonal energy of <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mo>+</mo>
+  <mn>1</mn>
+  <mo>⟩</mo>
+</math> and lowers that of <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mo>−</mo>
+  <mn>1</mn>
+  <mo>⟩</mo>
+</math>. The two entries of 0.1 meV in opposite corners couple these basis states. What does this coupling do to the eigenstates?</p>
+<p>We can see the effect by reading out each energy with its eigenket. SpinForge orders the states by increasing energy, so <code class="docutils literal notranslate"><span class="pre">system.state(0)</span></code> gives us the ground state. The three amplitudes in each row correspond to <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mo>+</mo>
+  <mn>1</mn>
+  <mo>⟩</mo>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mn>0</mn>
+  <mo>⟩</mo>
+</math> and <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mo>−</mo>
+  <mn>1</mn>
+  <mo>⟩</mo>
+</math>, in that order.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">energies</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;State   Energy (meV)     Amplitudes in the Sz basis&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">energy</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">energies</span><span class="p">):</span>
+    <span class="n">ket</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="n">amplitudes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real_if_close</span><span class="p">(</span><span class="n">ket</span><span class="o">.</span><span class="n">vector</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">       </span><span class="si">{</span><span class="n">energy</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">       </span><span class="si">{</span><span class="n">amplitudes</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>State   Energy (meV)     Amplitudes in the Sz basis
+  0       0.00000       [ 0. -1.  0.]
+  1       0.34779       [-0.2024  0.      0.9793]
+  2       0.85221       [-0.9793  0.     -0.2024]
+</pre></div>
+</div>
+<p>At 2 T, the ground state has only one nonzero amplitude, the one for <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mn>0</mn>
+</math>. The overall sign of the ket has no effect on the probabilities. In contrast, the first excited state contains both <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mo>+</mo>
+  <mn>1</mn>
+</math> and <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <mn>1</mn>
+</math>.</p>
+<p>How much does each projection contribute? We can find out by taking the squared magnitude of each amplitude. We’ll also subtract the ground-state energy to find the energy needed to excite the atom.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">first</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;First excitation energy = </span><span class="si">{</span><span class="n">energies</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> meV&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="nb">abs</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">vector</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;m = </span><span class="si">{</span><span class="n">m</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">    </span><span class="si">{</span><span class="n">weight</span><span class="si">:</span><span class="s2">5.1%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>First excitation energy = 0.348 meV
+m =  1     4.1%
+m =  0     0.0%
+m = -1    95.9%
+</pre></div>
+</div>
+</section>
+<section id="visualizing-the-spin-states">
+<h2>Visualizing the spin states<a class="headerlink" href="#visualizing-the-spin-states" title="Link to this heading">¶</a></h2>
+<p>The first excitation costs 0.348 meV. About 96% of the weight of this state comes from <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <mn>1</mn>
+</math>. To see where the other 4% comes from, let’s compare the compositions of all three states alongside their energies.</p>
+<p>We use <code class="docutils literal notranslate"><span class="pre">system.plot()</span></code> twice, once for the energy levels and once for the spin projections. Passing a separate Matplotlib axis to each call places the two plots side by side.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+
+<span class="n">system</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;energies&quot;</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Energy levels&quot;</span><span class="p">,</span>
+            <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#174a83&quot;</span><span class="p">,</span> <span class="s2">&quot;#0072b2&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">],</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+
+<span class="n">system</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;composition&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Spin projections&quot;</span><span class="p">,</span>
+            <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;+1&quot;</span><span class="p">,</span> <span class="s2">&quot;0&quot;</span><span class="p">,</span> <span class="s2">&quot;−1&quot;</span><span class="p">],</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Spin projection m&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;Blues&quot;</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">invert_yaxis</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/01_single_spin-35-0.png"><img alt="Visualizing the spin states" src="../_images/01_single_spin-35-0.png" style="width: 100%;" /></a>
+<p>The middle and right columns show how the transverse anisotropy mixes the two excited states. The first is predominantly <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <mn>1</mn>
+</math>, while the second is predominantly <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mo>+</mo>
+  <mn>1</mn>
+</math>. The ground state remains entirely in <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mn>0</mn>
+</math> because the transverse term couples only the two outer basis states for <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>S</mi>
+  <mo>=</mo>
+  <mn>1</mn>
+</math>.</p>
+</section>
+<section id="measuring-the-spin-projection">
+<h2>Measuring the spin projection<a class="headerlink" href="#measuring-the-spin-projection" title="Link to this heading">¶</a></h2>
+<p>What spin projection would we obtain on average if we repeatedly prepared the first excited state? We can use the ket we already have. Its conjugate transpose gives the bra, and placing the operator between them gives the expectation value <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo>⟨</mo>
+  <mn>1</mn>
+  <mo stretchy="false">|</mo>
+  <msub>
+    <mi>S</mi>
+    <mi>z</mi>
+  </msub>
+  <mo stretchy="false">|</mo>
+  <mn>1</mn>
+  <mo>⟩</mo>
+</math>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">projection</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">bra</span><span class="p">()</span> <span class="o">@</span> <span class="n">atom</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span> <span class="o">@</span> <span class="n">first</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;From the ket: </span><span class="si">{</span><span class="n">projection</span><span class="o">.</span><span class="n">real</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;From the system: </span><span class="si">{</span><span class="n">system</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>From the ket: -0.9180
+From the system: -0.9180
+</pre></div>
+</div>
+<p>The two calculations agree. The small contribution from <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mo>+</mo>
+  <mn>1</mn>
+</math> shifts the mean projection away from <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo>−</mo>
+  <mn>1</mn>
+</math> toward zero. We’ll use the same bra and ket notation for transitions between different states in the spectroscopy tutorial.</p>
+</section>
+<section id="constructing-the-hamiltonian-from-spin-operators">
+<h2>Constructing the Hamiltonian from spin operators<a class="headerlink" href="#constructing-the-hamiltonian-from-spin-operators" title="Link to this heading">¶</a></h2>
+<p>So far, we’ve let SpinForge build the Hamiltonian from the properties of the atom and the applied field. We can also write it just as we did on paper. This is particularly useful when we want to explore an interaction of our own.</p>
+<p>We access the spin operators through <code class="docutils literal notranslate"><span class="pre">atom.S</span></code>. Since <code class="docutils literal notranslate"><span class="pre">sf.constants.MU_B</span></code> gives the Bohr magneton in eV/T, we express <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>D</mi>
+</math> and <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>E</mi>
+</math> in eV as well. Assigning the complete expression to <code class="docutils literal notranslate"><span class="pre">system.H</span></code> lets us compare it with our original calculation.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">S</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">S</span>
+<span class="n">system</span><span class="o">.</span><span class="n">H</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">D</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="s2">&quot;eV&quot;</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="o">**</span><span class="mi">2</span>
+    <span class="o">+</span> <span class="n">E</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="s2">&quot;eV&quot;</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">S</span><span class="o">.</span><span class="n">x</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">S</span><span class="o">.</span><span class="n">y</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+    <span class="o">+</span> <span class="n">g</span> <span class="o">*</span> <span class="n">sf</span><span class="o">.</span><span class="n">constants</span><span class="o">.</span><span class="n">MU_B</span> <span class="o">*</span> <span class="n">Bz</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span><span class="o">.</span><span class="n">z</span>
+<span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Same matrix:&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">H</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Same energies:&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">),</span> <span class="n">energies</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Same matrix: True
+Same energies: True
+</pre></div>
+</div>
+<p>The matrices and energies agree. In the expression above, <code class="docutils literal notranslate"><span class="pre">as_unit()</span></code> supplied numbers at the instant we built the operator. If we now change <code class="docutils literal notranslate"><span class="pre">Bz</span></code>, those numbers stay fixed. Setting <code class="docutils literal notranslate"><span class="pre">system.H</span> <span class="pre">=</span> <span class="pre">None</span></code> brings back the original interactions, which follow the parameters as we change them.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system</span><span class="o">.</span><span class="n">H</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="changing-the-field">
+<h2>Changing the field<a class="headerlink" href="#changing-the-field" title="Link to this heading">¶</a></h2>
+<p>Let’s double the field and see how the lowest excitation shifts. We can enter the new value in millitesla, even though we originally defined <code class="docutils literal notranslate"><span class="pre">Bz</span></code> in tesla.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Bz</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mT&quot;</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Bz</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Energies (meV)&quot;</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+
+<span class="n">Bz</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Bz = 4 T
+Energies (meV) [0.     0.1263 1.0737]
+</pre></div>
+</div>
+<p>The first excitation moves closer to the ground state. We’ve returned the field to 2 T for the next comparison. In the next tutorial we’ll repeat the calculation over a whole range of fields.</p>
+</section>
+<section id="adding-one-interaction">
+<h2>Adding one interaction<a class="headerlink" href="#adding-one-interaction" title="Link to this heading">¶</a></h2>
+<p>What if we want to supply just one term ourselves? We’ll make a second copy of the model with only the axial anisotropy and the field, then add <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>E</mi>
+  <mo stretchy="false">(</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mi>x</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>−</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mi>y</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo stretchy="false">)</mo>
+</math> with <code class="docutils literal notranslate"><span class="pre">add_term()</span></code>. This way we count the transverse anisotropy only once.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">QuantumSystem</span><span class="p">()</span>
+<span class="n">site</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="n">g</span><span class="p">)</span>
+<span class="n">site</span><span class="o">.</span><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="n">D</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">field</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">Bz</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">transverse</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
+    <span class="n">spin</span> <span class="o">=</span> <span class="n">model</span><span class="p">[</span><span class="s2">&quot;A&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">S</span>
+    <span class="k">return</span> <span class="n">E</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="s2">&quot;eV&quot;</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">spin</span><span class="o">.</span><span class="n">x</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">spin</span><span class="o">.</span><span class="n">y</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">add_term</span><span class="p">(</span><span class="s2">&quot;Transverse anisotropy&quot;</span><span class="p">,</span> <span class="n">transverse</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">H</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Same matrix:&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">H</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">H</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>H (3 states, eV): A Zeeman, A anisotropy, Transverse anisotropy
+Same matrix: True
+</pre></div>
+</div>
+<p>We passed the function itself to <code class="docutils literal notranslate"><span class="pre">add_term()</span></code>. Each time we diagonalize this model, SpinForge calls the function and reads the current value of <code class="docutils literal notranslate"><span class="pre">E</span></code>.</p>
+<p><strong>Try it yourself.</strong> Set <code class="docutils literal notranslate"><span class="pre">E.set(0)</span></code> and call <code class="docutils literal notranslate"><span class="pre">model.diagonalize()</span></code>. What happens to the two corners of <code class="docutils literal notranslate"><span class="pre">model.H.matrix</span></code> and the 4% admixture in <code class="docutils literal notranslate"><span class="pre">model.state(1)</span></code>? We can restore the original value with <code class="docutils literal notranslate"><span class="pre">E.set(100,</span> <span class="pre">unit=&quot;ueV&quot;)</span></code> and diagonalize again.</p>
+</section>
+</section>
+
+
+<div class="turn"><a href="../tutorials.html">← Tutorials</a><a href="02_sweep.html">Exploring magnetic-field dependence →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Modeling a single spin</a><ul>
+<li><a class="reference internal" href="#creating-a-quantum-system">Creating a quantum system</a></li>
+<li><a class="reference internal" href="#defining-the-hamiltonian">Defining the Hamiltonian</a></li>
+<li><a class="reference internal" href="#calculating-the-eigenenergies-and-eigenstates">Calculating the eigenenergies and eigenstates</a></li>
+<li><a class="reference internal" href="#visualizing-the-spin-states">Visualizing the spin states</a></li>
+<li><a class="reference internal" href="#measuring-the-spin-projection">Measuring the spin projection</a></li>
+<li><a class="reference internal" href="#constructing-the-hamiltonian-from-spin-operators">Constructing the Hamiltonian from spin operators</a></li>
+<li><a class="reference internal" href="#changing-the-field">Changing the field</a></li>
+<li><a class="reference internal" href="#adding-one-interaction">Adding one interaction</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

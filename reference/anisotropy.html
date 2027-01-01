@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Anisotropy tensors &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Stevens operators" href="stevens.html" />
+    <link rel="prev" title="Magnetic sites" href="site.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" >Tutorials</a><a href="../api.html" aria-current="page">API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="system.html">Quantum systems and interactions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site.html">Magnetic sites</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Anisotropy tensors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stevens.html">Stevens operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Operators and quantum states</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basis.html">Basis labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spaces.html">Local Hilbert spaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solution.html">Recorded eigenstates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sweep.html">Parameter sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="junction.html">Tunneling spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dynamics.html">Switching and relaxation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting.html">Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="helpers.html">Fields and rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="units.html">Units and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Physical constants</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="module-spinforge.core.anisotropy">
+<span id="anisotropy-tensors"></span><h1>Anisotropy tensors<a class="headerlink" href="#module-spinforge.core.anisotropy" title="Link to this heading">¶</a></h1>
+<p>Second-order single-ion tensors and extended Stevens anisotropy.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.anisotropy.DE">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.anisotropy.</span></span><span class="sig-name descname"><span class="pre">DE</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">D</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">E</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">isotropic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.anisotropy.DE" title="Link to this definition">¶</a></dt>
+<dd><p>Express a quadratic anisotropy tensor in its principal frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>D</strong> (<em>float</em>) – Axial coefficient Kz − (Kx + Ky)/2.</p></li>
+<li><p><strong>E</strong> (<em>float</em>) – Rhombic coefficient (Kx − Ky)/2.</p></li>
+<li><p><strong>axes</strong> (<em>ndarray</em>) – Right-handed principal axes as columns in the laboratory frame.</p></li>
+<li><p><strong>isotropic</strong> (<em>float</em>) – Coefficient (Kx + Ky)/2 multiplying J². For fixed j it shifts all
+levels by isotropic × j(j + 1).</p></li>
+<li><p><strong>unit</strong> (<em>str</em>) – Common energy unit for D, E and isotropic.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.anisotropy.Anisotropy">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.anisotropy.</span></span><span class="sig-name descname"><span class="pre">Anisotropy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tensor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">D</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">E</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stevens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.anisotropy.Anisotropy" title="Link to this definition">¶</a></dt>
+<dd><p>Specify the single-ion anisotropy in a laboratory or principal-axis frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tensor</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Real symmetric 3 × 3 laboratory tensor K for Jᵀ K J. Choose either
+this tensor or D and E.</p></li>
+<li><p><strong>D</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Axial coefficient. Negative D favors the local z axis for E = 0.</p></li>
+<li><p><strong>E</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Rhombic coefficient that distinguishes x and y. Defaults to zero.</p></li>
+<li><p><strong>axes</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Right-handed orthonormal frame with local axes as columns. Rotates
+the D, E and Stevens terms. A supplied laboratory tensor already
+uses laboratory axes.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for bare coefficients, tensor entries and offset.
+Parameters carry their own units.</p></li>
+<li><p><strong>stevens</strong> (<em>mapping</em><em>, </em><em>optional</em>) – Map (k, q) to energy coefficients of extended Stevens operators. Use
+rank two only when tensor, D and E are absent.</p></li>
+<li><p><strong>offset</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Energy multiplying the identity operator.</p></li>
+<li><p><strong>on</strong> (<em>{'S'</em><em>, </em><em>'L'</em><em>, </em><em>'I'</em><em>, </em><em>'J'}</em><em>, </em><em>optional</em>) – Angular momentum on which the anisotropy acts. Specify it for mixed
+sites.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>In the principal frame the quadratic term is D Jz² + E (Jx² − Jy²).
+A tensor already includes any isotropic contribution. The scalar offset
+adds the same energy to every state. Assign a new Anisotropy to change
+its form or vary bound parameters to scan its coefficients.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">spinforge</span> <span class="k">as</span> <span class="nn">sf</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">anis</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=-</span><span class="mf">0.65</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">anis</span><span class="o">.</span><span class="n">matrix</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()</span>
+<span class="go">array([ 0.12, -0.12, -0.65])</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.anisotropy.Anisotropy.matrix">
+<span class="sig-name descname"><span class="pre">matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.anisotropy.Anisotropy.matrix" title="Link to this definition">¶</a></dt>
+<dd><p>Construct the quadratic anisotropy tensor in laboratory coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Symmetric 3 × 3 tensor in the requested unit. For principal
+coefficients this is R diag(E, −E, D) Rᵀ. The offset and Stevens
+terms are separate.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.anisotropy.Anisotropy.to_DE">
+<span class="sig-name descname"><span class="pre">to_DE</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.anisotropy.Anisotropy.to_DE" title="Link to this definition">¶</a></dt>
+<dd><p>Extract axial, rhombic and isotropic coefficients from the quadratic tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Output energy unit. Defaults to the unit of this anisotropy.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Coefficients, energy unit and principal axes that reconstruct the
+full quadratic tensor.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.anisotropy.DE" title="spinforge.core.anisotropy.DE">DE</a></p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose z along the eigenvalue farthest from the mean and x along the
+larger remaining eigenvalue so E ≥ 0. Degenerate eigenspaces admit
+multiple orientations.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.anisotropy.Anisotropy.operator">
+<span class="sig-name descname"><span class="pre">operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">angular</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.anisotropy.Anisotropy.operator" title="Link to this definition">¶</a></dt>
+<dd><p>Assemble the quadratic, Stevens and constant anisotropy terms.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>angular</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.OperatorVector" title="spinforge.core.operators.OperatorVector"><em>OperatorVector</em></a>) – Dimensionless angular momentum with Cartesian and ladder components
+in the chosen basis.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Single-ion Hamiltonian in eV in the supplied angular momentum basis.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+<div class="turn"><a href="site.html">← Magnetic sites</a><a href="stevens.html">Stevens operators →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Anisotropy tensors</a><ul>
+<li><a class="reference internal" href="#spinforge.core.anisotropy.DE"><code class="docutils literal notranslate"><span class="pre">DE</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.anisotropy.Anisotropy"><code class="docutils literal notranslate"><span class="pre">Anisotropy</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.anisotropy.Anisotropy.matrix"><code class="docutils literal notranslate"><span class="pre">Anisotropy.matrix()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.anisotropy.Anisotropy.to_DE"><code class="docutils literal notranslate"><span class="pre">Anisotropy.to_DE()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.anisotropy.Anisotropy.operator"><code class="docutils literal notranslate"><span class="pre">Anisotropy.operator()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

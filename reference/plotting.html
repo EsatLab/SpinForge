@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Plotting &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Fields and rotations" href="helpers.html" />
+    <link rel="prev" title="Switching and relaxation" href="dynamics.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" >Tutorials</a><a href="../api.html" aria-current="page">API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="system.html">Quantum systems and interactions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site.html">Magnetic sites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="anisotropy.html">Anisotropy tensors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stevens.html">Stevens operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Operators and quantum states</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basis.html">Basis labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spaces.html">Local Hilbert spaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solution.html">Recorded eigenstates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sweep.html">Parameter sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="junction.html">Tunneling spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dynamics.html">Switching and relaxation</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="helpers.html">Fields and rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="units.html">Units and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Physical constants</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="module-spinforge.plotting">
+<span id="plotting"></span><h1>Plotting<a class="headerlink" href="#module-spinforge.plotting" title="Link to this heading">¶</a></h1>
+<p>Quick plots on native Matplotlib Axes or Plotly Figures.</p>
+<p>Use configure() for notebook defaults or pass the same style keys to one plot.
+Figure dimensions are in cm; font sizes, widths and marker diameters are in pt.
+Backends are imported only when drawing. No function calls show() or saves files.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.plotting.configure">
+<span class="sig-prename descclassname"><span class="pre">spinforge.plotting.</span></span><span class="sig-name descname"><span class="pre">configure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">settings</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.plotting.configure" title="Link to this definition">¶</a></dt>
+<dd><p>Set default styles for subsequent SpinForge plots.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>**settings</strong> (<em>keyword arguments</em>) – Set one or more plotting options listed below. A keyword passed
+directly to a plot overrides its default.</p></li>
+<li><p><strong>backend</strong> (<em>{'matplotlib'</em><em>, </em><em>'plotly'}</em>) – Draw on Matplotlib axes by default or create interactive Plotly figures.</p></li>
+<li><p><strong>figsize</strong> (<em>pair</em><em> of </em><em>float</em>) – Width and height in cm for new figures. Default is (12, 8).</p></li>
+<li><p><strong>font_size</strong> (<em>float</em>) – Base font size in points. Default is 10.</p></li>
+<li><p><strong>title_size</strong> (<em>float</em><em>, </em><em>optional</em>) – Override individual font sizes in points.</p></li>
+<li><p><strong>label_size</strong> (<em>float</em><em>, </em><em>optional</em>) – Override individual font sizes in points.</p></li>
+<li><p><strong>tick_size</strong> (<em>float</em><em>, </em><em>optional</em>) – Override individual font sizes in points.</p></li>
+<li><p><strong>legend_size</strong> (<em>float</em><em>, </em><em>optional</em>) – Override individual font sizes in points.</p></li>
+<li><p><strong>line_width</strong> (<em>float</em>) – Stroke width in points. Default is 1.5.</p></li>
+<li><p><strong>marker</strong> (<em>str</em><em>, </em><em>optional</em>) – Marker shape, e.g. ‘circle’ or ‘square’. Omit for lines alone.</p></li>
+<li><p><strong>marker_size</strong> (<em>float</em>) – Marker diameter in points. Default is 4.</p></li>
+<li><p><strong>colors</strong> (<em>sequence</em><em> or </em><em>mapping</em>) – Color cycle or mapping from curve keys to colors.</p></li>
+<li><p><strong>cmap</strong> (<em>str</em>) – Color map for matrix plots. Default is ‘viridis’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.plotting.set_backend">
+<span class="sig-prename descclassname"><span class="pre">spinforge.plotting.</span></span><span class="sig-name descname"><span class="pre">set_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backend</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.plotting.set_backend" title="Link to this definition">¶</a></dt>
+<dd><p>Select the plotting backend for subsequent figures.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>backend</strong> (<em>{'matplotlib'</em><em>, </em><em>'plotly'}</em>) – Choose static Matplotlib axes or interactive Plotly figures.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.plotting.reset">
+<span class="sig-prename descclassname"><span class="pre">spinforge.plotting.</span></span><span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.plotting.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Restore the default plotting styles and Matplotlib backend.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.plotting.lines">
+<span class="sig-prename descclassname"><span class="pre">spinforge.plotting.</span></span><span class="sig-name descname"><span class="pre">lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xlabel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ylabel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">style</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.plotting.lines" title="Link to this definition">¶</a></dt>
+<dd><p>Plot one or more curves against a common or individual coordinate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<em>array_like</em>) – Common coordinate [point] or coordinates [point, curve] matching y.</p></li>
+<li><p><strong>y</strong> (<em>array_like</em>) – Real measurements [point] or [point, curve].</p></li>
+<li><p><strong>labels</strong> (<em>str</em><em> or </em><em>sequence</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Legend label for each curve.</p></li>
+<li><p><strong>keys</strong> (<em>sequence</em><em>, </em><em>optional</em>) – Stable color identifiers for the curves. Defaults to their labels.</p></li>
+<li><p><strong>color</strong> (<em>str</em><em>, </em><em>optional</em>) – Single color for all curves.</p></li>
+<li><p><strong>xlabel</strong> (<em>str</em><em>, </em><em>optional</em>) – Horizontal axis label, including units where applicable.</p></li>
+<li><p><strong>ylabel</strong> (<em>str</em><em>, </em><em>optional</em>) – Vertical axis label, including units where applicable.</p></li>
+<li><p><strong>title</strong> (<em>str</em><em>, </em><em>optional</em>) – Title above the axes.</p></li>
+<li><p><strong>ax</strong> (<em>matplotlib.axes.Axes</em><em>, </em><em>optional</em>) – Draw on existing Matplotlib axes. Supply either ax or fig.</p></li>
+<li><p><strong>fig</strong> (<em>plotly.graph_objects.Figure</em><em>, </em><em>optional</em>) – Add traces to an existing Plotly figure.</p></li>
+<li><p><strong>**style</strong> (<em>keyword arguments</em>) – Override the settings in <code class="docutils literal notranslate"><span class="pre">plotting.configure</span></code> for this figure
+only.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Plot with the requested data. Call the backend’s display or export
+method to show or save it.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>matplotlib.axes.Axes or plotly.graph_objects.Figure</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.plotting.matrix">
+<span class="sig-prename descclassname"><span class="pre">spinforge.plotting.</span></span><span class="sig-name descname"><span class="pre">matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xlabel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ylabel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colorbar_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">style</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.plotting.matrix" title="Link to this definition">¶</a></dt>
+<dd><p>Map a real matrix to color at the specified coordinate centres.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>array_like</em>) – Real data [row, column].</p></li>
+<li><p><strong>x</strong> (<em>array_like</em><em>, </em><em>optional</em>) – One coordinate or label per column. Defaults to column indices.</p></li>
+<li><p><strong>y</strong> (<em>array_like</em><em>, </em><em>optional</em>) – One coordinate or label per row. Defaults to row indices.</p></li>
+<li><p><strong>xlabel</strong> (<em>str</em><em>, </em><em>optional</em>) – Horizontal axis label, including units where applicable.</p></li>
+<li><p><strong>ylabel</strong> (<em>str</em><em>, </em><em>optional</em>) – Vertical axis label, including units where applicable.</p></li>
+<li><p><strong>colorbar_label</strong> (<em>str</em><em>, </em><em>optional</em>) – Quantity and unit for the color scale.</p></li>
+<li><p><strong>vmin</strong> (<em>float</em><em>, </em><em>optional</em>) – Lower limit of the color scale.</p></li>
+<li><p><strong>vmax</strong> (<em>float</em><em>, </em><em>optional</em>) – Upper limit of the color scale.</p></li>
+<li><p><strong>title</strong> (<em>str</em><em>, </em><em>optional</em>) – Title above the axes.</p></li>
+<li><p><strong>ax</strong> (<em>matplotlib.axes.Axes</em><em>, </em><em>optional</em>) – Draw on existing Matplotlib axes. Supply either ax or fig.</p></li>
+<li><p><strong>fig</strong> (<em>plotly.graph_objects.Figure</em><em>, </em><em>optional</em>) – Add traces to an existing Plotly figure.</p></li>
+<li><p><strong>**style</strong> (<em>keyword arguments</em>) – Override the settings in <code class="docutils literal notranslate"><span class="pre">plotting.configure</span></code> for this figure
+only.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Plot with the requested data. Call the backend’s display or export
+method to show or save it.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>matplotlib.axes.Axes or plotly.graph_objects.Figure</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.plotting.pathways">
+<span class="sig-prename descclassname"><span class="pre">spinforge.plotting.</span></span><span class="sig-name descname"><span class="pre">pathways</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">magnetization</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energies</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">paths</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xlabel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Magnetization'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ylabel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Energy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">style</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.plotting.pathways" title="Link to this definition">¶</a></dt>
+<dd><p>Draw directed transition paths on an energy diagram.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>magnetization</strong> (<em>array_like</em>) – One horizontal coordinate per state, e.g. the moment along z in μB.</p></li>
+<li><p><strong>energies</strong> (<em>array_like</em>) – Eigenenergies in the same state order and a common unit.</p></li>
+<li><p><strong>paths</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="dynamics.html#spinforge.dynamics.Path" title="spinforge.dynamics.Path"><em>Path</em></a><em>, </em><em>optional</em>) – Sequences from dynamics.paths. Omit to display only the states.</p></li>
+<li><p><strong>xlabel</strong> (<em>str</em><em>, </em><em>optional</em>) – Horizontal axis label, including units where applicable.</p></li>
+<li><p><strong>ylabel</strong> (<em>str</em><em>, </em><em>optional</em>) – Vertical axis label, including units where applicable.</p></li>
+<li><p><strong>title</strong> (<em>str</em><em>, </em><em>optional</em>) – Title above the axes.</p></li>
+<li><p><strong>ax</strong> (<em>matplotlib.axes.Axes</em><em>, </em><em>optional</em>) – Draw on existing Matplotlib axes. Supply either ax or fig.</p></li>
+<li><p><strong>fig</strong> (<em>plotly.graph_objects.Figure</em><em>, </em><em>optional</em>) – Add traces to an existing Plotly figure.</p></li>
+<li><p><strong>**style</strong> (<em>keyword arguments</em>) – Override the settings in <code class="docutils literal notranslate"><span class="pre">plotting.configure</span></code> for this figure
+only.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Plot with the requested data. Call the backend’s display or export
+method to show or save it.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>matplotlib.axes.Axes or plotly.graph_objects.Figure</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Each arrow width scales with the probability of the entire path relative
+to the most probable displayed path.</p>
+</dd></dl>
+
+</section>
+
+
+<div class="turn"><a href="dynamics.html">← Switching and relaxation</a><a href="helpers.html">Fields and rotations →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Plotting</a><ul>
+<li><a class="reference internal" href="#spinforge.plotting.configure"><code class="docutils literal notranslate"><span class="pre">configure()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.plotting.set_backend"><code class="docutils literal notranslate"><span class="pre">set_backend()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.plotting.reset"><code class="docutils literal notranslate"><span class="pre">reset()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.plotting.lines"><code class="docutils literal notranslate"><span class="pre">lines()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.plotting.matrix"><code class="docutils literal notranslate"><span class="pre">matrix()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.plotting.pathways"><code class="docutils literal notranslate"><span class="pre">pathways()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

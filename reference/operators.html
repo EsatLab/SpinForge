@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Operators and quantum states &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Basis labels" href="basis.html" />
+    <link rel="prev" title="Stevens operators" href="stevens.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" >Tutorials</a><a href="../api.html" aria-current="page">API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="system.html">Quantum systems and interactions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site.html">Magnetic sites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="anisotropy.html">Anisotropy tensors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stevens.html">Stevens operators</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Operators and quantum states</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basis.html">Basis labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spaces.html">Local Hilbert spaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solution.html">Recorded eigenstates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sweep.html">Parameter sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="junction.html">Tunneling spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dynamics.html">Switching and relaxation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting.html">Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="helpers.html">Fields and rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="units.html">Units and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Physical constants</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="module-spinforge.core.operators">
+<span id="operators-and-quantum-states"></span><h1>Operators and quantum states<a class="headerlink" href="#module-spinforge.core.operators" title="Link to this heading">¶</a></h1>
+<p>Basis-aware operators, angular-momentum vectors, bras, kets, and density matrices.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.operators.</span></span><span class="sig-name descname"><span class="pre">Operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">matrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator" title="Link to this definition">¶</a></dt>
+<dd><p>Represent a linear operator in a specified basis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>matrix</strong> (<em>array_like</em>) – Square complex matrix with rows and columns in basis order.</p></li>
+<li><p><strong>basis</strong> (<a class="reference internal" href="basis.html#spinforge.core.basis.Basis" title="spinforge.core.basis.Basis"><em>Basis</em></a>) – Ordered basis for the matrix or state coefficients.</p></li>
+<li><p><strong>name</strong> (<em>str</em><em>, </em><em>optional</em>) – Label for this operator.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">&#64;</span> <span class="pre">B</span></code> for composition, <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">&#64;</span> <span class="pre">ket</span></code> for the action on a state and
+<code class="docutils literal notranslate"><span class="pre">A.H</span></code> for the adjoint.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.shape">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">shape</span></span><a class="headerlink" href="#spinforge.core.operators.Operator.shape" title="Link to this definition">¶</a></dt>
+<dd><p>Read the matrix dimensions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Number of rows and columns.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple of int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.partial_trace">
+<span class="sig-name descname"><span class="pre">partial_trace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keep</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.partial_trace" title="Link to this definition">¶</a></dt>
+<dd><p>Trace out the sites outside the chosen subsystem.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>keep</strong> (<em>str</em><em>, </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a><em> or </em><em>sequence</em>) – Site names or handles to retain. The reduced basis follows the
+original site order.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Reduced matrix in the retained product basis. The trace equals the
+trace of the input.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.DensityMatrix" title="spinforge.core.operators.DensityMatrix">DensityMatrix</a></p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Use a projector or density matrix in the product basis. For each
+discarded site, sum over equal bra and ket indices.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.plot">
+<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'abs2'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.plot" title="Link to this definition">¶</a></dt>
+<dd><p>Plot matrix elements in the current basis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>component</strong> (<em>{'abs2'</em><em>, </em><em>'real'</em><em>, </em><em>'imag'}</em><em>, </em><em>optional</em>) – Show squared moduli, real parts or imaginary parts. Columns label
+initial states and rows label final states.</p></li>
+<li><p><strong>**options</strong> (<em>keyword arguments</em>) – Pass labels, title, destination axes or figure, and style overrides
+to the plotting backend. See <code class="docutils literal notranslate"><span class="pre">plotting.configure</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Plot with the requested data. Call the backend’s display or export
+method to show or save it.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>matplotlib.axes.Axes or plotly.graph_objects.Figure</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.dagger">
+<span class="sig-name descname"><span class="pre">dagger</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.dagger" title="Link to this definition">¶</a></dt>
+<dd><p>Take the Hermitian adjoint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Conjugate transpose in the same basis.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.H">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">H</span></span><a class="headerlink" href="#spinforge.core.operators.Operator.H" title="Link to this definition">¶</a></dt>
+<dd><p>Take the Hermitian adjoint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Conjugate transpose in the same basis.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.named">
+<span class="sig-name descname"><span class="pre">named</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.named" title="Link to this definition">¶</a></dt>
+<dd><p>Assign a display label to a copy of the operator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>) – New operator label.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Relabeled operator with the same matrix and basis.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.copy">
+<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.copy" title="Link to this definition">¶</a></dt>
+<dd><p>Copy the operator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Independent copy with the same matrix, basis and label.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.trace">
+<span class="sig-name descname"><span class="pre">trace</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.trace" title="Link to this definition">¶</a></dt>
+<dd><p>Sum the diagonal matrix elements.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Trace in the current basis.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>complex</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.is_hermitian">
+<span class="sig-name descname"><span class="pre">is_hermitian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.is_hermitian" title="Link to this definition">¶</a></dt>
+<dd><p>Compare the operator with its Hermitian adjoint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tol</strong> (<em>float</em><em>, </em><em>optional</em>) – Absolute tolerance in the units of the matrix elements.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if all elements agree within the absolute tolerance and NumPy’s
+default relative tolerance.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.commutator">
+<span class="sig-name descname"><span class="pre">commutator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.commutator" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the commutator [A, B].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Second operator in the same basis.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ordered difference AB − BA with A equal to this operator.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.anticommutator">
+<span class="sig-name descname"><span class="pre">anticommutator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.anticommutator" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the anticommutator of A and B.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Second operator in the same basis.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ordered sum AB + BA with A equal to this operator.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.tensor">
+<span class="sig-name descname"><span class="pre">tensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.tensor" title="Link to this definition">¶</a></dt>
+<dd><p>Form the tensor product A ⊗ B.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>other</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Second factor B.</p></li>
+<li><p><strong>basis</strong> (<a class="reference internal" href="basis.html#spinforge.core.basis.Basis" title="spinforge.core.basis.Basis"><em>Basis</em></a><em>, </em><em>optional</em>) – Output basis. Omit to pair the labels of the two factors.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Kronecker product with B acting on the faster-varying factor.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Operator.to_basis">
+<span class="sig-name descname"><span class="pre">to_basis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_basis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Operator.to_basis" title="Link to this definition">¶</a></dt>
+<dd><p>Transform the matrix into a new basis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>new_basis</strong> (<a class="reference internal" href="basis.html#spinforge.core.basis.Basis" title="spinforge.core.basis.Basis"><em>Basis</em></a>) – Basis in which to express the result.</p></li>
+<li><p><strong>U</strong> (<em>array_like</em>) – Transformation matrix whose columns give the new basis vectors in
+the original basis.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Transformed matrix U† A U.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.operators.</span></span><span class="sig-name descname"><span class="pre">Ket</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket" title="Link to this definition">¶</a></dt>
+<dd><p>Represent a state vector as a ket.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>vector</strong> (<em>array_like</em>) – Complex column amplitudes.</p></li>
+<li><p><strong>basis</strong> (<a class="reference internal" href="basis.html#spinforge.core.basis.Basis" title="spinforge.core.basis.Basis"><em>Basis</em></a>) – Ordered basis for the matrix or state coefficients.</p></li>
+<li><p><strong>index</strong> (<em>int</em><em>, </em><em>optional</em>) – Associated eigenstate index.</p></li>
+<li><p><strong>energy</strong> (<em>float</em><em>, </em><em>optional</em>) – Eigenenergy in eV.</p></li>
+<li><p><strong>label</strong> (<em>str</em><em>, </em><em>optional</em>) – Display label for the state.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.dagger">
+<span class="sig-name descname"><span class="pre">dagger</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.dagger" title="Link to this definition">¶</a></dt>
+<dd><p>Take the Hermitian adjoint of the state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dual state with conjugated coefficients.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Bra" title="spinforge.core.operators.Bra">Bra</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.H">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">H</span></span><a class="headerlink" href="#spinforge.core.operators.Ket.H" title="Link to this definition">¶</a></dt>
+<dd><p>Take the Hermitian adjoint of the state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dual state with conjugated coefficients.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Bra" title="spinforge.core.operators.Bra">Bra</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.ket">
+<span class="sig-name descname"><span class="pre">ket</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.ket" title="Link to this definition">¶</a></dt>
+<dd><p>Express this state as a ket.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>State in the same basis with the requested orientation.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket">Ket</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.bra">
+<span class="sig-name descname"><span class="pre">bra</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.bra" title="Link to this definition">¶</a></dt>
+<dd><p>Express this state as a bra.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>State in the same basis with the requested orientation.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Bra" title="spinforge.core.operators.Bra">Bra</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.norm">
+<span class="sig-name descname"><span class="pre">norm</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.norm" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the magnitude of the ket.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Euclidean norm √⟨ψ∣ψ⟩.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.normalized">
+<span class="sig-name descname"><span class="pre">normalized</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.normalized" title="Link to this definition">¶</a></dt>
+<dd><p>Normalize a nonzero state vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Ket with unit norm and the original phase.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket">Ket</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.expectation">
+<span class="sig-name descname"><span class="pre">expectation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.expectation" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate a pure-state expectation value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>operator</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matrix element ⟨ψ∣O∣ψ⟩. Supply a normalized ket for a physical
+average.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>complex</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.matrix_element">
+<span class="sig-name descname"><span class="pre">matrix_element</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.matrix_element" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate an operator between two states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p></li>
+<li><p><strong>other</strong> (<a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket"><em>Ket</em></a>) – Initial state φ in the same basis.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Amplitude ⟨ψ∣O∣φ⟩ with this state as the final state.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>complex</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.projector">
+<span class="sig-name descname"><span class="pre">projector</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.projector" title="Link to this definition">¶</a></dt>
+<dd><p>Form the outer product of a ket and its adjoint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Matrix ∣ψ⟩⟨ψ∣. A normalized ket gives a rank-one projector.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.overlap">
+<span class="sig-name descname"><span class="pre">overlap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.overlap" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the overlap of two states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket"><em>Ket</em></a>) – State φ in the same basis.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Inner product ⟨ψ∣φ⟩.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>complex</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Ket.to_basis">
+<span class="sig-name descname"><span class="pre">to_basis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_basis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Ket.to_basis" title="Link to this definition">¶</a></dt>
+<dd><p>Express the ket in a new basis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>new_basis</strong> (<a class="reference internal" href="basis.html#spinforge.core.basis.Basis" title="spinforge.core.basis.Basis"><em>Basis</em></a>) – Basis in which to express the result.</p></li>
+<li><p><strong>U</strong> (<em>array_like</em>) – Transformation matrix whose columns give the new basis vectors in
+the original basis.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Transformed coefficients U† ψ with the original state metadata.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket">Ket</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.operators.Bra">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.operators.</span></span><span class="sig-name descname"><span class="pre">Bra</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Bra" title="Link to this definition">¶</a></dt>
+<dd><p>Represent a state vector as a bra.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>vector</strong> (<em>array_like</em>) – Complex row amplitudes, already conjugated relative to the ket.</p></li>
+<li><p><strong>basis</strong> (<a class="reference internal" href="basis.html#spinforge.core.basis.Basis" title="spinforge.core.basis.Basis"><em>Basis</em></a>) – Ordered basis for the matrix or state coefficients.</p></li>
+<li><p><strong>index</strong> (<em>int</em><em>, </em><em>optional</em>) – Associated eigenstate index.</p></li>
+<li><p><strong>energy</strong> (<em>float</em><em>, </em><em>optional</em>) – Eigenenergy in eV.</p></li>
+<li><p><strong>label</strong> (<em>str</em><em>, </em><em>optional</em>) – Display label for the state.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Bra.dagger">
+<span class="sig-name descname"><span class="pre">dagger</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Bra.dagger" title="Link to this definition">¶</a></dt>
+<dd><p>Take the Hermitian adjoint of the state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dual state with conjugated coefficients.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket">Ket</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.operators.Bra.H">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">H</span></span><a class="headerlink" href="#spinforge.core.operators.Bra.H" title="Link to this definition">¶</a></dt>
+<dd><p>Take the Hermitian adjoint of the state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dual state with conjugated coefficients.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket">Ket</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Bra.bra">
+<span class="sig-name descname"><span class="pre">bra</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Bra.bra" title="Link to this definition">¶</a></dt>
+<dd><p>Express this state as a bra.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>State in the same basis with the requested orientation.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Bra" title="spinforge.core.operators.Bra">Bra</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.Bra.ket">
+<span class="sig-name descname"><span class="pre">ket</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.Bra.ket" title="Link to this definition">¶</a></dt>
+<dd><p>Express this state as a ket.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>State in the same basis with the requested orientation.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket">Ket</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.operators.DensityMatrix">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.operators.</span></span><span class="sig-name descname"><span class="pre">DensityMatrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">matrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.DensityMatrix" title="Link to this definition">¶</a></dt>
+<dd><p>Represent a pure or mixed quantum state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>matrix</strong> (<em>array_like</em>) – Square complex matrix with rows and columns in basis order. A
+physical density matrix is positive semidefinite and has unit trace.</p></li>
+<li><p><strong>basis</strong> (<a class="reference internal" href="basis.html#spinforge.core.basis.Basis" title="spinforge.core.basis.Basis"><em>Basis</em></a>) – Ordered basis for the matrix or state coefficients.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.DensityMatrix.pure">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ket</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.DensityMatrix.pure" title="Link to this definition">¶</a></dt>
+<dd><p>Construct a pure-state density matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ket</strong> (<a class="reference internal" href="#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket"><em>Ket</em></a>) – Normalized state vector.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Outer product of the supplied ket and its adjoint.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.DensityMatrix" title="spinforge.core.operators.DensityMatrix">DensityMatrix</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.DensityMatrix.thermal">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">thermal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.DensityMatrix.thermal" title="Link to this definition">¶</a></dt>
+<dd><p>Construct the canonical density matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>system</strong> (<a class="reference internal" href="system.html#spinforge.core.system.QuantumSystem" title="spinforge.core.system.QuantumSystem"><em>QuantumSystem</em></a>) – Spin system that supplies the Hamiltonian and site operators.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Product-basis matrix U diag(p) U† with Boltzmann occupations p.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.DensityMatrix" title="spinforge.core.operators.DensityMatrix">DensityMatrix</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.DensityMatrix.partial_trace">
+<span class="sig-name descname"><span class="pre">partial_trace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keep</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.DensityMatrix.partial_trace" title="Link to this definition">¶</a></dt>
+<dd><p>Trace out the sites outside the chosen subsystem.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>keep</strong> (<em>str</em><em>, </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a><em> or </em><em>sequence</em>) – Site names or handles to retain. The reduced basis follows the
+original site order.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Reduced matrix in the retained product basis. The trace equals the
+trace of the input.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.DensityMatrix" title="spinforge.core.operators.DensityMatrix">DensityMatrix</a></p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Use a projector or density matrix in the product basis. For each
+discarded site, sum over equal bra and ket indices.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.DensityMatrix.purity">
+<span class="sig-name descname"><span class="pre">purity</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.DensityMatrix.purity" title="Link to this definition">¶</a></dt>
+<dd><p>Measure the purity of the state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Trace of ρ². A pure state gives one and a maximally mixed
+d-dimensional state gives 1/d.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.DensityMatrix.entropy">
+<span class="sig-name descname"><span class="pre">entropy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.DensityMatrix.entropy" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the von Neumann entropy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dimensionless entropy −Tr(ρ ln ρ) in nats.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>For a pure bipartite state, the entropy of either reduced density matrix
+measures the entanglement between the two subsystems.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.DensityMatrix.trace">
+<span class="sig-name descname"><span class="pre">trace</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.DensityMatrix.trace" title="Link to this definition">¶</a></dt>
+<dd><p>Sum the diagonal matrix elements.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Trace in the current basis.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>complex</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.DensityMatrix.expectation">
+<span class="sig-name descname"><span class="pre">expectation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.DensityMatrix.expectation" title="Link to this definition">¶</a></dt>
+<dd><p>Average an operator over the density matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>operator</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Trace of ρ O in the units of the operator.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>complex</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.operators.OperatorVector">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.operators.</span></span><span class="sig-name descname"><span class="pre">OperatorVector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantum_number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'S'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.OperatorVector" title="Link to this definition">¶</a></dt>
+<dd><p>Group three Cartesian operators and their optional ladder operators.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Cartesian x component.</p></li>
+<li><p><strong>y</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Cartesian y component.</p></li>
+<li><p><strong>z</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Cartesian z component.</p></li>
+<li><p><strong>p</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a><em>, </em><em>optional</em>) – Raising operator.</p></li>
+<li><p><strong>m</strong> (<a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a><em>, </em><em>optional</em>) – Lowering operator.</p></li>
+<li><p><strong>quantum_number</strong> (<em>float</em><em>, </em><em>optional</em>) – Angular momentum j for a fixed multiplet.</p></li>
+<li><p><strong>kind</strong> (<em>str</em><em>, </em><em>optional</em>) – Operator family, e.g. S, L, I or J.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.OperatorVector.stevens">
+<span class="sig-name descname"><span class="pre">stevens</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.OperatorVector.stevens" title="Link to this definition">¶</a></dt>
+<dd><p>Construct a Stevens operator from this angular momentum.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>k</strong> (<em>int</em>) – Rank of the extended Stevens operator.</p></li>
+<li><p><strong>q</strong> (<em>int</em>) – Tesseral component supported for this rank. See
+<code class="docutils literal notranslate"><span class="pre">available_stevens()</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dimensionless extended Stevens operator of rank k and component q.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.OperatorVector.dot">
+<span class="sig-name descname"><span class="pre">dot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.OperatorVector.dot" title="Link to this definition">¶</a></dt>
+<dd><p>Contract two vectors of operators.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#spinforge.core.operators.OperatorVector" title="spinforge.core.operators.OperatorVector"><em>OperatorVector</em></a>) – Right-hand vector B.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Scalar product Σₐ Aₐ Bₐ in the common basis.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.OperatorVector.cross">
+<span class="sig-name descname"><span class="pre">cross</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.OperatorVector.cross" title="Link to this definition">¶</a></dt>
+<dd><p>Form the ordered vector product.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="#spinforge.core.operators.OperatorVector" title="spinforge.core.operators.OperatorVector"><em>OperatorVector</em></a>) – Right-hand vector B.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Cartesian components of A × B with factors from A on the left.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.OperatorVector" title="spinforge.core.operators.OperatorVector">OperatorVector</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.OperatorVector.squared">
+<span class="sig-name descname"><span class="pre">squared</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.OperatorVector.squared" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the squared angular momentum.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Sum of the three squared Cartesian components.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.operators.OperatorVector.component">
+<span class="sig-name descname"><span class="pre">component</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.operators.OperatorVector.component" title="Link to this definition">¶</a></dt>
+<dd><p>Select a Cartesian or ladder component.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>{'x'</em><em>, </em><em>'y'</em><em>, </em><em>'z'</em><em>, </em><em>'p'</em><em>, </em><em>'m'}</em>) – Cartesian axis, raising component p or lowering component m.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Requested component, or None for an absent ladder operator.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a> or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+<div class="turn"><a href="stevens.html">← Stevens operators</a><a href="basis.html">Basis labels →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Operators and quantum states</a><ul>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator"><code class="docutils literal notranslate"><span class="pre">Operator</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.shape"><code class="docutils literal notranslate"><span class="pre">Operator.shape</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.partial_trace"><code class="docutils literal notranslate"><span class="pre">Operator.partial_trace()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.plot"><code class="docutils literal notranslate"><span class="pre">Operator.plot()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.dagger"><code class="docutils literal notranslate"><span class="pre">Operator.dagger()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.H"><code class="docutils literal notranslate"><span class="pre">Operator.H</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.named"><code class="docutils literal notranslate"><span class="pre">Operator.named()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.copy"><code class="docutils literal notranslate"><span class="pre">Operator.copy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.trace"><code class="docutils literal notranslate"><span class="pre">Operator.trace()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.is_hermitian"><code class="docutils literal notranslate"><span class="pre">Operator.is_hermitian()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.commutator"><code class="docutils literal notranslate"><span class="pre">Operator.commutator()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.anticommutator"><code class="docutils literal notranslate"><span class="pre">Operator.anticommutator()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.tensor"><code class="docutils literal notranslate"><span class="pre">Operator.tensor()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Operator.to_basis"><code class="docutils literal notranslate"><span class="pre">Operator.to_basis()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket"><code class="docutils literal notranslate"><span class="pre">Ket</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.dagger"><code class="docutils literal notranslate"><span class="pre">Ket.dagger()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.H"><code class="docutils literal notranslate"><span class="pre">Ket.H</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.ket"><code class="docutils literal notranslate"><span class="pre">Ket.ket()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.bra"><code class="docutils literal notranslate"><span class="pre">Ket.bra()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.norm"><code class="docutils literal notranslate"><span class="pre">Ket.norm()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.normalized"><code class="docutils literal notranslate"><span class="pre">Ket.normalized()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.expectation"><code class="docutils literal notranslate"><span class="pre">Ket.expectation()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.matrix_element"><code class="docutils literal notranslate"><span class="pre">Ket.matrix_element()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.projector"><code class="docutils literal notranslate"><span class="pre">Ket.projector()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.overlap"><code class="docutils literal notranslate"><span class="pre">Ket.overlap()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Ket.to_basis"><code class="docutils literal notranslate"><span class="pre">Ket.to_basis()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.core.operators.Bra"><code class="docutils literal notranslate"><span class="pre">Bra</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.operators.Bra.dagger"><code class="docutils literal notranslate"><span class="pre">Bra.dagger()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Bra.H"><code class="docutils literal notranslate"><span class="pre">Bra.H</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Bra.bra"><code class="docutils literal notranslate"><span class="pre">Bra.bra()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.Bra.ket"><code class="docutils literal notranslate"><span class="pre">Bra.ket()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.core.operators.DensityMatrix"><code class="docutils literal notranslate"><span class="pre">DensityMatrix</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.operators.DensityMatrix.pure"><code class="docutils literal notranslate"><span class="pre">DensityMatrix.pure()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.DensityMatrix.thermal"><code class="docutils literal notranslate"><span class="pre">DensityMatrix.thermal()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.DensityMatrix.partial_trace"><code class="docutils literal notranslate"><span class="pre">DensityMatrix.partial_trace()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.DensityMatrix.purity"><code class="docutils literal notranslate"><span class="pre">DensityMatrix.purity()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.DensityMatrix.entropy"><code class="docutils literal notranslate"><span class="pre">DensityMatrix.entropy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.DensityMatrix.trace"><code class="docutils literal notranslate"><span class="pre">DensityMatrix.trace()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.DensityMatrix.expectation"><code class="docutils literal notranslate"><span class="pre">DensityMatrix.expectation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.core.operators.OperatorVector"><code class="docutils literal notranslate"><span class="pre">OperatorVector</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.operators.OperatorVector.stevens"><code class="docutils literal notranslate"><span class="pre">OperatorVector.stevens()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.OperatorVector.dot"><code class="docutils literal notranslate"><span class="pre">OperatorVector.dot()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.OperatorVector.cross"><code class="docutils literal notranslate"><span class="pre">OperatorVector.cross()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.OperatorVector.squared"><code class="docutils literal notranslate"><span class="pre">OperatorVector.squared()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.operators.OperatorVector.component"><code class="docutils literal notranslate"><span class="pre">OperatorVector.component()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

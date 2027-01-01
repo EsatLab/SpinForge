@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Units and parameters &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Physical constants" href="constants.html" />
+    <link rel="prev" title="Fields and rotations" href="helpers.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" >Tutorials</a><a href="../api.html" aria-current="page">API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="system.html">Quantum systems and interactions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site.html">Magnetic sites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="anisotropy.html">Anisotropy tensors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stevens.html">Stevens operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Operators and quantum states</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basis.html">Basis labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spaces.html">Local Hilbert spaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solution.html">Recorded eigenstates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sweep.html">Parameter sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="junction.html">Tunneling spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dynamics.html">Switching and relaxation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting.html">Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="helpers.html">Fields and rotations</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Units and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Physical constants</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="module-spinforge.core.units">
+<span id="units-and-parameters"></span><h1>Units and parameters<a class="headerlink" href="#module-spinforge.core.units" title="Link to this heading">¶</a></h1>
+<p>Unit conversion and named scalar parameters with persistent working units.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.core.units.convert">
+<span class="sig-prename descclassname"><span class="pre">spinforge.core.units.</span></span><span class="sig-name descname"><span class="pre">convert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_unit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_unit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.units.convert" title="Link to this definition">¶</a></dt>
+<dd><p>Convert physical quantities between units of the same dimension.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<em>array_like</em>) – Magnitude or array of magnitudes.</p></li>
+<li><p><strong>from_unit</strong> (<em>str</em>) – Unit of the input.</p></li>
+<li><p><strong>to_unit</strong> (<em>str</em>) – Target unit in the same physical dimension.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted magnitude with the input shape.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Supported groups include energy (eV, meV, ueV, neV, J), voltage (V, mV,
+uV), conductance (S, mS, uS, nS, pS), field (T, mT, uT), temperature (K,
+mK), frequency (Hz, kHz, MHz, GHz), angle (deg, rad), length (m, nm) and
+dimensionless quantities.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.units.Parameter">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.units.</span></span><span class="sig-name descname"><span class="pre">Parameter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.units.Parameter" title="Link to this definition">¶</a></dt>
+<dd><p>Bind a scalar physical quantity to one or more model terms.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>) – Label for summaries and sweep axes.</p></li>
+<li><p><strong>value</strong> (<em>float</em>) – Initial finite value in the working unit.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Working unit for assignments and sweeps. The empty string denotes a
+dimensionless parameter.</p></li>
+<li><p><strong>bounds</strong> (<em>pair</em><em> of </em><em>float</em><em>, </em><em>optional</em>) – Inclusive lower and upper limits in the working unit.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.units.Parameter.unit">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">unit</span></span><a class="headerlink" href="#spinforge.core.units.Parameter.unit" title="Link to this definition">¶</a></dt>
+<dd><p>Read the working unit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Unit used for bare assignments and sweep coordinates.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.units.Parameter.value">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">value</span></span><a class="headerlink" href="#spinforge.core.units.Parameter.value" title="Link to this definition">¶</a></dt>
+<dd><p>Read the current parameter value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Magnitude in the working unit.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.units.Parameter.set">
+<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.units.Parameter.set" title="Link to this definition">¶</a></dt>
+<dd><p>Convert and assign a new value within the parameter bounds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<em>float</em>) – New finite magnitude.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Unit of the supplied value. Omit to use the working unit.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.units.Parameter.as_unit">
+<span class="sig-name descname"><span class="pre">as_unit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.units.Parameter.as_unit" title="Link to this definition">¶</a></dt>
+<dd><p>Convert the current value without modifying the parameter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>unit</strong> (<em>str</em>) – Unit compatible with the working unit.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Magnitude in the requested unit.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.units.Parameter.summary">
+<span class="sig-name descname"><span class="pre">summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.units.Parameter.summary" title="Link to this definition">¶</a></dt>
+<dd><p>Format the parameter for display.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Name, current value and working unit.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.core.units.resolve">
+<span class="sig-prename descclassname"><span class="pre">spinforge.core.units.</span></span><span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.units.resolve" title="Link to this definition">¶</a></dt>
+<dd><p>Read a parameter or convert bare values to a common unit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<a class="reference internal" href="#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em> or </em><em>array_like</em>) – Bound quantity or bare numerical values.</p></li>
+<li><p><strong>unit</strong> (<em>str</em>) – Target unit.</p></li>
+<li><p><strong>default</strong> (<em>str</em><em>, </em><em>optional</em>) – Input unit for bare values. Defaults to the target unit.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Magnitude in the target unit.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+<div class="turn"><a href="helpers.html">← Fields and rotations</a><a href="constants.html">Physical constants →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Units and parameters</a><ul>
+<li><a class="reference internal" href="#spinforge.core.units.convert"><code class="docutils literal notranslate"><span class="pre">convert()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.units.Parameter"><code class="docutils literal notranslate"><span class="pre">Parameter</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.units.Parameter.unit"><code class="docutils literal notranslate"><span class="pre">Parameter.unit</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.units.Parameter.value"><code class="docutils literal notranslate"><span class="pre">Parameter.value</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.units.Parameter.set"><code class="docutils literal notranslate"><span class="pre">Parameter.set()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.units.Parameter.as_unit"><code class="docutils literal notranslate"><span class="pre">Parameter.as_unit()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.units.Parameter.summary"><code class="docutils literal notranslate"><span class="pre">Parameter.summary()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.core.units.resolve"><code class="docutils literal notranslate"><span class="pre">resolve()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

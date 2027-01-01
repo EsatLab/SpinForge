@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Modeling coupled spins &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="API reference" href="../api.html" />
+    <link rel="prev" title="Simulating tunneling spectra" href="03_tunneling.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" aria-current="page">Tutorials</a><a href="../api.html" >API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="01_single_spin.html">Modeling a single spin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_sweep.html">Exploring magnetic-field dependence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_tunneling.html">Simulating tunneling spectra</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Modeling coupled spins</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a></li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="modeling-coupled-spins">
+<h1>Modeling coupled spins<a class="headerlink" href="#modeling-coupled-spins" title="Link to this heading">¶</a></h1>
+<p><a class="reference download internal" download="" href="../_downloads/fa23ca7386233ae2cb5286a59f8419f0/04_coupled_spins.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">notebook</span></code></a></p>
+<p>Suppose we place a second magnetic atom next to the first. When we move the STM tip from one atom to the other, do we see the same excitations? We’ll use SpinForge to examine the states of the pair and calculate how strongly an electron can excite each state at either site.</p>
+<section id="adding-a-second-atom">
+<h2>Adding a second atom<a class="headerlink" href="#adding-a-second-atom" title="Link to this heading">¶</a></h2>
+<p>We’ll keep the first atom from the previous tutorials and call it A. The second atom, B, also has spin 1. To represent two different adsorption sites, we’ll give B a larger axial anisotropy. Both atoms experience the same field of 2 T along the surface normal.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="kn">import</span> <span class="nn">spinforge</span> <span class="k">as</span> <span class="nn">sf</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pair</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">QuantumSystem</span><span class="p">()</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">D_A</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;D_A&quot;</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">D_B</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;D_B&quot;</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">E</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;E&quot;</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">Bz</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;Bz&quot;</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">)</span>
+
+<span class="n">a</span><span class="o">.</span><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="n">D_A</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="n">E</span><span class="p">)</span>
+<span class="n">b</span><span class="o">.</span><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="n">D_B</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="n">E</span><span class="p">)</span>
+<span class="n">pair</span><span class="o">.</span><span class="n">field</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">Bz</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>We’ve used the same parameter <code class="docutils literal notranslate"><span class="pre">E</span></code> for both sites. Changing its value affects both atoms, while changing <code class="docutils literal notranslate"><span class="pre">D_B</span></code> affects only B.</p>
+</section>
+<section id="coupling-the-spins">
+<h2>Coupling the spins<a class="headerlink" href="#coupling-the-spins" title="Link to this heading">¶</a></h2>
+<p>Each atom contributes the single-spin Hamiltonian we used before. We’ll couple them through an isotropic exchange interaction. With the sign convention below, a positive <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>J</mi>
+</math> favors antiferromagnetic alignment.</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>H</mi>
+  <mo>=</mo>
+  <msub>
+    <mi>H</mi>
+    <mi>A</mi>
+  </msub>
+  <mo>+</mo>
+  <msub>
+    <mi>H</mi>
+    <mi>B</mi>
+  </msub>
+  <mo>+</mo>
+  <mi>J</mi>
+  <mspace width="0.1667em">
+  </mspace>
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mi>A</mi>
+  </msub>
+  <mo>⋅</mo>
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mi>B</mi>
+  </msub>
+  <mo>.</mo>
+</math></div><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">J</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;J&quot;</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">pair</span><span class="o">.</span><span class="n">exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">J</span><span class="p">)</span>
+<span class="n">pair</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Energies (meV)&quot;</span><span class="p">,</span> <span class="n">pair</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Energies (meV) [-0.1369  0.1624  0.6668  0.8332  1.1931  1.2     1.3376  1.4604  2.2834]
+</pre></div>
+</div>
+<p>Each atom has three possible spin projections. Together they give nine basis states. How does SpinForge represent an operator that acts on just one atom in this larger space?</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;A alone:&quot;</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">local</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;A in the pair:&quot;</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>A alone: (3, 3)
+A in the pair: (9, 9)
+</pre></div>
+</div>
+<p>The second operator acts on A and leaves the projection of B unchanged. SpinForge builds it as <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mi>z</mi>
+  </msub>
+  <mo>⊗</mo>
+  <mi>I</mi>
+</math>. We’ll use these larger operators to calculate local observables in the eigenstates of the pair.</p>
+</section>
+<section id="exploring-the-eigenstates">
+<h2>Exploring the eigenstates<a class="headerlink" href="#exploring-the-eigenstates" title="Link to this heading">¶</a></h2>
+<p>Let’s look at all nine energies and compare the compositions of the three lowest states. Each row of the right panel gives one combination of spin projections on A and B.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="n">pair</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;energies&quot;</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Energy levels&quot;</span><span class="p">,</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">9</span><span class="p">))</span>
+<span class="n">pair</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;composition&quot;</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">,</span>
+          <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Spin projections on A and B&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;Blues&quot;</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">invert_yaxis</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/04_coupled_spins-16-0.png"><img alt="Exploring the eigenstates" src="../_images/04_coupled_spins-16-0.png" style="width: 100%;" /></a>
+<p>The largest contribution to the ground state comes from <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">|</mo>
+  <mn>0,0</mn>
+  <mo>⟩</mo>
+</math>. The exchange interaction also mixes in configurations with opposite projections. We can quantify that tendency by calculating the spin correlation.</p>
+</section>
+<section id="calculating-observables">
+<h2>Calculating observables<a class="headerlink" href="#calculating-observables" title="Link to this heading">¶</a></h2>
+<p>We’ll start with the ground-state expectation value of <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mi>A</mi>
+  </msub>
+  <mo>⋅</mo>
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mi>B</mi>
+  </msub>
+</math>. We can either pass the two sites to <code class="docutils literal notranslate"><span class="pre">correlation()</span></code> or construct the operator ourselves and pass it to <code class="docutils literal notranslate"><span class="pre">expectation()</span></code>. The second approach works for any observable we can express in terms of the spin operators.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">correlation</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">operator</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Spin correlation: </span><span class="si">{</span><span class="n">correlation</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;From the operator: </span><span class="si">{</span><span class="n">pair</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Spin correlation: -0.9185
+From the operator: -0.9185
+</pre></div>
+</div>
+<p>The negative correlation tells us that the spins tend to point in opposite directions. How much total spin remains? For two spin-1 atoms, the identity <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msubsup>
+    <mi mathvariant="bold">S</mi>
+    <mi mathvariant="normal">tot</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>=</mo>
+  <msubsup>
+    <mi mathvariant="bold">S</mi>
+    <mi>A</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <msubsup>
+    <mi mathvariant="bold">S</mi>
+    <mi>B</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <mn>2</mn>
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mi>A</mi>
+  </msub>
+  <mo>⋅</mo>
+  <msub>
+    <mi mathvariant="bold">S</mi>
+    <mi>B</mi>
+  </msub>
+</math> gives us a second way to check the result.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;⟨S²⟩ from the pair: </span><span class="si">{</span><span class="n">pair</span><span class="o">.</span><span class="n">total_spin</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">squared</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;⟨S²⟩ from the correlation: </span><span class="si">{</span><span class="mi">4</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">correlation</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>⟨S²⟩ from the pair: 2.1630
+⟨S²⟩ from the correlation: 2.1630
+</pre></div>
+</div>
+<p>The result is larger than zero, so the ground state is not a pure singlet. Yet its magnetic moment along the field is very small. We can see why by comparing the local spin projections with their sum.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Sz</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;⟨S_Az⟩ = </span><span class="si">{</span><span class="n">pair</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;⟨S_Bz⟩ = </span><span class="si">{</span><span class="n">pair</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">z</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;⟨S_z⟩  = </span><span class="si">{</span><span class="n">pair</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">Sz</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Moment along z = </span><span class="si">{</span><span class="n">pair</span><span class="o">.</span><span class="n">magnetic_moment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2"> μB&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>⟨S_Az⟩ = -0.00054
+⟨S_Bz⟩ = -0.00054
+⟨S_z⟩  = -0.00108
+Moment along z = 0.00216 μB
+</pre></div>
+</div>
+</section>
+<section id="varying-the-exchange-coupling">
+<h2>Varying the exchange coupling<a class="headerlink" href="#varying-the-exchange-coupling" title="Link to this heading">¶</a></h2>
+<p>How much of this behavior comes from the exchange interaction? We’ll hold the field and the anisotropies fixed and vary <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>J</mi>
+</math> from ferromagnetic to antiferromagnetic coupling. For each value we’ll follow the three lowest energies, the ground-state correlation and the magnetic moment.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sweep</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">201</span><span class="p">))</span>
+<span class="n">corr</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">moment</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">magnetic_moment</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">)[:,</span> <span class="mi">2</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="n">sweep</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">states</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Energy levels&quot;</span><span class="p">)</span>
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">sweep</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">corr</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;J (meV)&quot;</span><span class="p">,</span>
+                  <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Spin correlation&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#0072b2&quot;</span><span class="p">)</span>
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">sweep</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">moment</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;J (meV)&quot;</span><span class="p">,</span>
+                  <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Magnetic moment along z (μB)&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d55e00&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;grey&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/04_coupled_spins-27-0.png"><img alt="Varying the exchange coupling" src="../_images/04_coupled_spins-27-0.png" style="width: 100%;" /></a>
+<p>At <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>J</mi>
+  <mo>=</mo>
+  <mn>0</mn>
+</math> the two atoms are independent. Each has the same <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mn>0</mn>
+</math> ground state as the isolated atom, so the correlation vanishes. On either side of zero the correlation changes sign. The sweep returns <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>J</mi>
+</math> to 0.3 meV for our spectroscopy calculation.</p>
+</section>
+<section id="moving-the-stm-tip">
+<h2>Moving the STM tip<a class="headerlink" href="#moving-the-stm-tip" title="Link to this heading">¶</a></h2>
+<p>Let’s compare the local spin matrix elements before we calculate a spectrum. For a transition from the ground state to state <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>f</mi>
+</math>, we sum the squared amplitudes for the three spin components on the atom beneath the tip.</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>W</mi>
+    <mi>A</mi>
+  </msub>
+  <mo stretchy="false">(</mo>
+  <mi>f</mi>
+  <mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mrow>
+      <mi>α</mi>
+      <mo>=</mo>
+      <mi>x</mi>
+      <mo>,</mo>
+      <mi>y</mi>
+      <mo>,</mo>
+      <mi>z</mi>
+    </mrow>
+  </munder>
+  <mo stretchy="false">|</mo>
+  <mo>⟨</mo>
+  <mi>f</mi>
+  <mo stretchy="false">|</mo>
+  <msub>
+    <mi>S</mi>
+    <mrow>
+      <mi>A</mi>
+      <mi>α</mi>
+    </mrow>
+  </msub>
+  <mo stretchy="false">|</mo>
+  <mn>0</mn>
+  <mo>⟩</mo>
+  <msup>
+    <mo stretchy="false">|</mo>
+    <mn>2</mn>
+  </msup>
+  <mo>.</mo>
+</math></div><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">levels</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">energies</span><span class="p">(</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Final    Gap (meV)    Weight A    Weight B&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">wa</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">transition_strength</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">f</span><span class="p">)</span>
+    <span class="n">wb</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">transition_strength</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">f</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">f</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2">      </span><span class="si">{</span><span class="n">levels</span><span class="p">[</span><span class="n">f</span><span class="p">]</span><span class="o">-</span><span class="n">levels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">       </span><span class="si">{</span><span class="n">wa</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">       </span><span class="si">{</span><span class="n">wb</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Final    Gap (meV)    Weight A    Weight B
+  1      0.299       0.862       0.480
+  2      0.804       0.843       0.458
+  3      0.970       0.095       0.476
+</pre></div>
+</div>
+</section>
+<section id="comparing-local-and-collective-operators">
+<h2>Comparing local and collective operators<a class="headerlink" href="#comparing-local-and-collective-operators" title="Link to this heading">¶</a></h2>
+<p>For the lowest excitation, what would happen if a perturbation coupled equally to both atoms along <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>x</mi>
+</math>? The relevant operator would be <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mrow>
+      <mi>A</mi>
+      <mi>x</mi>
+    </mrow>
+  </msub>
+  <mo>+</mo>
+  <msub>
+    <mi>S</mi>
+    <mrow>
+      <mi>B</mi>
+      <mi>x</mi>
+    </mrow>
+  </msub>
+</math>. We can compare its matrix element with the two local contributions.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">initial</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">final</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">Mx_A</span> <span class="o">=</span> <span class="n">final</span><span class="o">.</span><span class="n">bra</span><span class="p">()</span> <span class="o">@</span> <span class="n">a</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">x</span> <span class="o">@</span> <span class="n">initial</span>
+<span class="n">Mx_B</span> <span class="o">=</span> <span class="n">final</span><span class="o">.</span><span class="n">bra</span><span class="p">()</span> <span class="o">@</span> <span class="n">b</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">x</span> <span class="o">@</span> <span class="n">initial</span>
+<span class="n">Mx_total</span> <span class="o">=</span> <span class="n">final</span><span class="o">.</span><span class="n">bra</span><span class="p">()</span> <span class="o">@</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">x</span><span class="p">)</span> <span class="o">@</span> <span class="n">initial</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Local x strengths: </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">Mx_A</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">Mx_B</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Sum of local strengths: </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">Mx_A</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">Mx_B</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Collective x strength: </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">Mx_total</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Local x strengths: 0.2478 and 0.1303
+Sum of local strengths: 0.3780
+Collective x strength: 0.0187
+</pre></div>
+</div>
+<p>The two amplitudes have opposite signs in this basis. Adding them before squaring produces destructive interference. A uniform perturbation therefore couples only weakly to this transition, even though a local probe can excite it efficiently.</p>
+</section>
+<section id="comparing-the-local-spectra">
+<h2>Comparing the local spectra<a class="headerlink" href="#comparing-the-local-spectra" title="Link to this heading">¶</a></h2>
+<p>The lowest excitation couples more strongly to A. For the transition near 0.97 meV, B has the larger weight. We’ll now move the tip between the atoms while keeping the same junction conductances and temperature. Both atoms can relax through the substrate.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">G_st</span><span class="o">=</span><span class="mf">10e-9</span><span class="p">,</span> <span class="n">G_ss</span><span class="o">=</span><span class="p">{</span><span class="n">a</span><span class="p">:</span> <span class="mf">40e-9</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="mf">40e-9</span><span class="p">},</span>
+                <span class="n">temperature</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">u</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">tip_a</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">TunnelJunction</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">probe</span><span class="o">=</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+<span class="n">tip_b</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">TunnelJunction</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">probe</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+
+<span class="n">bias</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">1.8</span><span class="p">,</span> <span class="mf">1.8</span><span class="p">,</span> <span class="mi">721</span><span class="p">)</span>
+<span class="n">above_a</span> <span class="o">=</span> <span class="n">tip_a</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;steady_state&quot;</span><span class="p">)</span>
+<span class="n">above_b</span> <span class="o">=</span> <span class="n">tip_b</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;steady_state&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>We can now plot both spectra on the same axes and compare them directly.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">conductance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">above_a</span><span class="o">.</span><span class="n">dIdV</span><span class="p">,</span> <span class="n">above_b</span><span class="o">.</span><span class="n">dIdV</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1e9</span>
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">conductance</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Tip above A&quot;</span><span class="p">,</span> <span class="s2">&quot;Tip above B&quot;</span><span class="p">],</span>
+                  <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#0072b2&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">],</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                  <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Sample bias (mV)&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;dI/dV (nS)&quot;</span><span class="p">,</span>
+                  <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/04_coupled_spins-41-0.png"><img alt="Comparing the local spectra" src="../_images/04_coupled_spins-41-0.png" style="width: 100%;" /></a>
+<p>In both spectra the first step appears near ±0.30 mV, but the step is larger above A. The excitation energy belongs to the pair. Moving the tip changes how strongly tunneling electrons couple to that excitation and how they populate the states.</p>
+</section>
+<section id="tunneling-through-both-atoms">
+<h2>Tunneling through both atoms<a class="headerlink" href="#tunneling-through-both-atoms" title="Link to this heading">¶</a></h2>
+<p>What if the tip overlaps both atoms? Let’s assign 70% of the interacting tunneling conductance to A and 30% to B. The total tip–sample conductance stays at 10 nS. Both sites still exchange energy with the substrate.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">both</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">TunnelJunction</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">probe</span><span class="o">=</span><span class="p">{</span><span class="n">a</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+<span class="n">shared</span> <span class="o">=</span> <span class="n">both</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;steady_state&quot;</span><span class="p">)</span>
+
+<span class="n">curves</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">above_a</span><span class="o">.</span><span class="n">dIdV</span><span class="p">,</span> <span class="n">shared</span><span class="o">.</span><span class="n">dIdV</span><span class="p">,</span> <span class="n">above_b</span><span class="o">.</span><span class="n">dIdV</span><span class="p">])</span>
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">curves</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Sample bias (mV)&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;dI/dV (nS)&quot;</span><span class="p">,</span>
+                  <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#0072b2&quot;</span><span class="p">,</span> <span class="s2">&quot;#359382&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">],</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                  <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;70% A, 30% B&quot;</span><span class="p">,</span> <span class="s2">&quot;B&quot;</span><span class="p">],</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/04_coupled_spins-45-0.png"><img alt="Tunneling through both atoms" src="../_images/04_coupled_spins-45-0.png" style="width: 100%;" /></a>
+<p>SpinForge adds the two scattering intensities incoherently, so there is no interference term between sites. The junction then solves for one set of stationary populations for the pair. This is why averaging two separately calculated steady-state spectra need not reproduce the spectrum of the shared junction.</p>
+<p><strong>Try it yourself.</strong> What happens when the two adsorption sites are equivalent? Change the initial value of <code class="docutils literal notranslate"><span class="pre">D_B</span></code> to 0.6 meV and rerun the notebook. Compare the weights on A and B and look at the two spectra again.</p>
+</section>
+</section>
+
+
+<div class="turn"><a href="03_tunneling.html">← Simulating tunneling spectra</a><a href="../api.html">API reference →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Modeling coupled spins</a><ul>
+<li><a class="reference internal" href="#adding-a-second-atom">Adding a second atom</a></li>
+<li><a class="reference internal" href="#coupling-the-spins">Coupling the spins</a></li>
+<li><a class="reference internal" href="#exploring-the-eigenstates">Exploring the eigenstates</a></li>
+<li><a class="reference internal" href="#calculating-observables">Calculating observables</a></li>
+<li><a class="reference internal" href="#varying-the-exchange-coupling">Varying the exchange coupling</a></li>
+<li><a class="reference internal" href="#moving-the-stm-tip">Moving the STM tip</a></li>
+<li><a class="reference internal" href="#comparing-local-and-collective-operators">Comparing local and collective operators</a></li>
+<li><a class="reference internal" href="#comparing-the-local-spectra">Comparing the local spectra</a></li>
+<li><a class="reference internal" href="#tunneling-through-both-atoms">Tunneling through both atoms</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

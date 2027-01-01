@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Simulating tunneling spectra &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Modeling coupled spins" href="04_coupled_spins.html" />
+    <link rel="prev" title="Exploring magnetic-field dependence" href="02_sweep.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" aria-current="page">Tutorials</a><a href="../api.html" >API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="01_single_spin.html">Modeling a single spin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_sweep.html">Exploring magnetic-field dependence</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Simulating tunneling spectra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_coupled_spins.html">Modeling coupled spins</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a></li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="simulating-tunneling-spectra">
+<h1>Simulating tunneling spectra<a class="headerlink" href="#simulating-tunneling-spectra" title="Link to this heading">¶</a></h1>
+<p><a class="reference download internal" download="" href="../_downloads/cf4d0cf8977f03277cdcb0137a8c2bd6/03_tunneling.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">notebook</span></code></a></p>
+<p>If we place an STM tip above our spin-1 atom, which features of the energy diagram will we recognize in a tunneling spectrum? We’ll start at 2 T, predict where the conductance steps should appear and then see how the current changes the populations of the spin states.</p>
+<section id="identifying-the-spin-excitations">
+<h2>Identifying the spin excitations<a class="headerlink" href="#identifying-the-spin-excitations" title="Link to this heading">¶</a></h2>
+<p>We’ll keep the field along the surface normal and use the same axial and transverse anisotropies as before.</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>H</mi>
+  <mo>=</mo>
+  <mi>D</mi>
+  <msubsup>
+    <mi>S</mi>
+    <mi>z</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>+</mo>
+  <mi>E</mi>
+  <mo stretchy="false">(</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mi>x</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo>−</mo>
+  <msubsup>
+    <mi>S</mi>
+    <mi>y</mi>
+    <mn>2</mn>
+  </msubsup>
+  <mo stretchy="false">)</mo>
+  <mo>+</mo>
+  <mi>g</mi>
+  <msub>
+    <mi>μ</mi>
+    <mi>B</mi>
+  </msub>
+  <msub>
+    <mi>B</mi>
+    <mi>z</mi>
+  </msub>
+  <msub>
+    <mi>S</mi>
+    <mi>z</mi>
+  </msub>
+  <mo>.</mo>
+</math></div><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="kn">import</span> <span class="nn">spinforge</span> <span class="k">as</span> <span class="nn">sf</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">QuantumSystem</span><span class="p">()</span>
+<span class="n">atom</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">S</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">D</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;D&quot;</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">E</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;E&quot;</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="n">Bz</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;Bz&quot;</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">)</span>
+
+<span class="n">atom</span><span class="o">.</span><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">Anisotropy</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="n">D</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="n">E</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">field</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">Bz</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>At low bias and 0.5 K, we usually find the atom in its ground state. Which excited states can a tunneling electron reach? In the first tutorial we used the same ket on both sides of the spin operator to calculate an expectation value. Now we put the initial ket on the right and the final bra on the left.</p>
+<p>For the transition from state 0 to state 1, let’s first calculate the contribution from <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mi>x</mi>
+  </msub>
+</math>. We’ll then include all three components to obtain the total spin transition strength.</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub>
+    <mi>W</mi>
+    <mrow>
+      <mi>f</mi>
+      <mi>i</mi>
+    </mrow>
+  </msub>
+  <mo>=</mo>
+  <munder>
+    <mo movablelimits="true">∑</mo>
+    <mrow>
+      <mi>α</mi>
+      <mo>=</mo>
+      <mi>x</mi>
+      <mo>,</mo>
+      <mi>y</mi>
+      <mo>,</mo>
+      <mi>z</mi>
+    </mrow>
+  </munder>
+  <mo stretchy="false">|</mo>
+  <mo>⟨</mo>
+  <mi>f</mi>
+  <mo stretchy="false">|</mo>
+  <msub>
+    <mi>S</mi>
+    <mi>α</mi>
+  </msub>
+  <mo stretchy="false">|</mo>
+  <mi>i</mi>
+  <mo>⟩</mo>
+  <msup>
+    <mo stretchy="false">|</mo>
+    <mn>2</mn>
+  </msup>
+  <mo>.</mo>
+</math></div><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">initial</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">final</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">Mx</span> <span class="o">=</span> <span class="n">final</span><span class="o">.</span><span class="n">bra</span><span class="p">()</span> <span class="o">@</span> <span class="n">atom</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">x</span> <span class="o">@</span> <span class="n">initial</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;x contribution: </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">Mx</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;All components: </span><span class="si">{</span><span class="n">system</span><span class="o">.</span><span class="n">transition_strength</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">S</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>x contribution: 0.302
+All components: 1.000
+</pre></div>
+</div>
+<p>The x component accounts for about 30% of the strength. We can use <code class="docutils literal notranslate"><span class="pre">transitions()</span></code> to read the energies and total strengths for both excitations in one step.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">transitions</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">transitions</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">transitions</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;0 → </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">&#39;f&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">    </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">&#39;energy&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> meV    strength </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">&#39;total&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0 → 1    0.348 meV    strength 1.000
+0 → 2    0.852 meV    strength 1.000
+</pre></div>
+</div>
+<p>Both transitions have the same spin strength. An electron that crosses a bias of 1 mV can supply up to 1 meV at zero temperature. We therefore expect steps near ±0.348 and ±0.852 mV, broadened by the finite temperature.</p>
+</section>
+<section id="placing-the-tip-above-the-atom">
+<h2>Placing the tip above the atom<a class="headerlink" href="#placing-the-tip-above-the-atom" title="Link to this heading">¶</a></h2>
+<p>We describe the measurement with a <code class="docutils literal notranslate"><span class="pre">TunnelJunction</span></code>. The argument <code class="docutils literal notranslate"><span class="pre">probe=atom</span></code> selects the spin beneath the tip. We’ll use an unpolarized tip at 0.5 K and set the tip–sample conductance <code class="docutils literal notranslate"><span class="pre">G_st</span></code> to 10 nS. Electrons in the substrate can also exchange energy with the atom. We set the conductance scale for this process, <code class="docutils literal notranslate"><span class="pre">G_ss</span></code>, to 40 nS.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">probe</span><span class="o">=</span><span class="n">atom</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">G_st</span><span class="o">=</span><span class="mf">10e-9</span><span class="p">,</span> <span class="n">u</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">junction</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">TunnelJunction</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">G_ss</span><span class="o">=</span><span class="mf">40e-9</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Here <code class="docutils literal notranslate"><span class="pre">u</span></code> sets the potential scattering amplitude relative to spin scattering. It provides an elastic tunneling path even though the ground state has zero mean spin. We’ll leave the separate background fraction <code class="docutils literal notranslate"><span class="pre">b0</span></code> at zero.</p>
+</section>
+<section id="calculating-the-current-and-differential-conductance">
+<h2>Calculating the current and differential conductance<a class="headerlink" href="#calculating-the-current-and-differential-conductance" title="Link to this heading">¶</a></h2>
+<p>We’ll first assume that the atom returns to thermal equilibrium between tunneling events. Then we’ll allow electrons to encounter an already excited atom. For this second spectrum, SpinForge balances the transition rates at each bias to find the stationary populations. We’ll save those rates to examine them later.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bias</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">601</span><span class="p">)</span>  <span class="c1"># mV</span>
+<span class="n">thermal</span> <span class="o">=</span> <span class="n">junction</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;thermal&quot;</span><span class="p">)</span>
+<span class="n">steady</span> <span class="o">=</span> <span class="n">junction</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;steady_state&quot;</span><span class="p">,</span>
+                           <span class="n">store_rates</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>SpinForge calculates the current and differentiates it numerically with respect to voltage. We’ll display the current in pA and <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>d</mi>
+  <mi>I</mi>
+  <mo stretchy="false">/</mo>
+  <mi>d</mi>
+  <mi>V</mi>
+</math> in nS. The dotted lines mark the excitation energies we found above, expressed as bias thresholds.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="n">current</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">thermal</span><span class="o">.</span><span class="n">current</span><span class="p">,</span> <span class="n">steady</span><span class="o">.</span><span class="n">current</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1e12</span>
+<span class="n">conductance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">thermal</span><span class="o">.</span><span class="n">dIdV</span><span class="p">,</span> <span class="n">steady</span><span class="o">.</span><span class="n">dIdV</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1e9</span>
+
+<span class="n">style</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Thermal&quot;</span><span class="p">,</span> <span class="s2">&quot;Steady state&quot;</span><span class="p">],</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Sample bias (mV)&quot;</span><span class="p">,</span>
+             <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#174a83&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">])</span>
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">current</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Current (pA)&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">style</span><span class="p">)</span>
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">conductance</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;dI/dV (nS)&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">style</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">transitions</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">right</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">sign</span> <span class="o">*</span> <span class="n">t</span><span class="p">[</span><span class="s2">&quot;energy&quot;</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;grey&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/03_tunneling-22-0.png"><img alt="Calculating the current and differential conductance" src="../_images/03_tunneling-22-0.png" style="width: 100%;" /></a>
+<p>The two calculations agree near zero bias. As the first excitation becomes accessible, the slope of the current changes. The conductance curves begin to separate, even though we used the same Hamiltonian. To understand why, let’s look at how often the atom occupies each state.</p>
+</section>
+<section id="following-the-populations-and-transition-rates">
+<h2>Following the populations and transition rates<a class="headerlink" href="#following-the-populations-and-transition-rates" title="Link to this heading">¶</a></h2>
+<p>We’ll compare the populations with the rates of excitation from state 0 to state 1 and relaxation back to state 0. A logarithmic scale lets us see both rates near zero bias.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="n">steady</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;populations&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#174a83&quot;</span><span class="p">,</span> <span class="s2">&quot;#0072b2&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">])</span>
+<span class="n">steady</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;rates&quot;</span><span class="p">,</span> <span class="n">transitions</span><span class="o">=</span><span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">,</span>
+            <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;0 → 1&quot;</span><span class="p">,</span> <span class="s2">&quot;1 → 0&quot;</span><span class="p">],</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Transition rate (s⁻¹)&quot;</span><span class="p">,</span>
+            <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#0072b2&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">])</span>
+<span class="n">right</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;log&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/03_tunneling-26-0.png"><img alt="Following the populations and transition rates" src="../_images/03_tunneling-26-0.png" style="width: 100%;" /></a>
+<p>Near zero bias the atom can release energy much more readily than it can absorb it. As we increase the bias magnitude, excitation competes with relaxation. At +0.5 mV, between the two thresholds, we can already see an appreciable population in state 1.</p>
+</section>
+<section id="separating-the-scattering-channels">
+<h2>Separating the scattering channels<a class="headerlink" href="#separating-the-scattering-channels" title="Link to this heading">¶</a></h2>
+<p>Where does the energy for that excitation come from? We can separate the rates for electrons traveling from tip to sample (TS), from sample to tip (ST) and within the substrate (SS). The first index selects the bias. The next two select the final and initial states, respectively.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">bias</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">))</span>
+<span class="n">i</span><span class="p">,</span> <span class="n">f</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Population of state 1 at </span><span class="si">{</span><span class="n">bias</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2"> mV: </span><span class="si">{</span><span class="n">steady</span><span class="o">.</span><span class="n">populations</span><span class="p">[</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;ts&quot;</span><span class="p">,</span> <span class="s2">&quot;st&quot;</span><span class="p">,</span> <span class="s2">&quot;ss&quot;</span><span class="p">):</span>
+    <span class="n">rate</span> <span class="o">=</span> <span class="n">steady</span><span class="o">.</span><span class="n">rates</span><span class="p">(</span><span class="n">channel</span><span class="p">)[</span><span class="n">k</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">channel</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">    </span><span class="si">{</span><span class="n">rate</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2"> s⁻¹&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Population of state 1 at +0.50 mV: 6.5%
+TS    9.786e+06 s⁻¹
+ST    1.507e-01 s⁻¹
+SS    2.712e+04 s⁻¹
+</pre></div>
+</div>
+<p>At positive sample bias, electrons from the tip supply most of the excitations. Scattering within the substrate changes the populations without carrying charge across the junction.</p>
+</section>
+<section id="changing-the-substrate-coupling-and-tip-polarization">
+<h2>Changing the substrate coupling and tip polarization<a class="headerlink" href="#changing-the-substrate-coupling-and-tip-polarization" title="Link to this heading">¶</a></h2>
+<p>At +0.5 mV the first excited state has a population of about 6.5%. What if the atom can relax more rapidly into the substrate? We’ll increase <code class="docutils literal notranslate"><span class="pre">G_ss</span></code> tenfold while keeping the tunneling conductance and temperature fixed.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">strong</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">TunnelJunction</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">G_ss</span><span class="o">=</span><span class="mf">400e-9</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+<span class="n">relaxed</span> <span class="o">=</span> <span class="n">strong</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;steady_state&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;State 1 at +0.5 mV: </span><span class="si">{</span><span class="n">relaxed</span><span class="o">.</span><span class="n">populations</span><span class="p">[</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>State 1 at +0.5 mV: 1.1%
+</pre></div>
+</div>
+<p>The population drops to about 1.1%. We’ll compare the two conductance curves with the thermal limit in the left panel. For the right panel, we’ll return to our original substrate coupling and polarize the tip by 30% along the magnetic field.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tip</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">TunnelJunction</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">G_ss</span><span class="o">=</span><span class="mf">40e-9</span><span class="p">,</span> <span class="n">p_tip</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+<span class="n">polarized</span> <span class="o">=</span> <span class="n">tip</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;steady_state&quot;</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="n">axes</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Sample bias (mV)&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;dI/dV (nS)&quot;</span><span class="p">,</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">curves</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">thermal</span><span class="o">.</span><span class="n">dIdV</span><span class="p">,</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">dIdV</span><span class="p">,</span> <span class="n">steady</span><span class="o">.</span><span class="n">dIdV</span><span class="p">])</span>
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">curves</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Substrate coupling&quot;</span><span class="p">,</span>
+                  <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Thermal&quot;</span><span class="p">,</span> <span class="s2">&quot;400 nS&quot;</span><span class="p">,</span> <span class="s2">&quot;40 nS&quot;</span><span class="p">],</span>
+                  <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#174a83&quot;</span><span class="p">,</span> <span class="s2">&quot;#359382&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">],</span> <span class="o">**</span><span class="n">axes</span><span class="p">)</span>
+<span class="n">curves</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">steady</span><span class="o">.</span><span class="n">dIdV</span><span class="p">,</span> <span class="n">polarized</span><span class="o">.</span><span class="n">dIdV</span><span class="p">])</span>
+<span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">curves</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Tip polarization&quot;</span><span class="p">,</span>
+                  <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Unpolarized&quot;</span><span class="p">,</span> <span class="s2">&quot;30</span><span class="si">% a</span><span class="s2">long z&quot;</span><span class="p">],</span>
+                  <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;#174a83&quot;</span><span class="p">,</span> <span class="s2">&quot;#d55e00&quot;</span><span class="p">],</span> <span class="o">**</span><span class="n">axes</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/03_tunneling-36-0.png"><img alt="Changing the substrate coupling and tip polarization" src="../_images/03_tunneling-36-0.png" style="width: 100%;" /></a>
+<p>Faster relaxation brings the spectrum closer to the thermal result. With a polarized tip, the two bias polarities give different step heights. Reversing the direction of tunneling changes whether the tip supplies or receives the electron involved in a spin flip.</p>
+</section>
+<section id="looking-for-a-weak-excitation-above-the-crossing">
+<h2>Looking for a weak excitation above the crossing<a class="headerlink" href="#looking-for-a-weak-excitation-above-the-crossing" title="Link to this heading">¶</a></h2>
+<p>In the field sweep we saw the ground state change near 5.1 T. Let’s return to the unpolarized junction and compare 2 T with 8 T. We’ll use thermal populations to isolate the effect of the change in eigenstates. We’ll also extend the bias range so that the second excitation at 8 T falls inside the window.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">wide</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">2.3</span><span class="p">,</span> <span class="mf">2.3</span><span class="p">,</span> <span class="mi">921</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span> <span class="n">axes</span><span class="p">):</span>
+    <span class="n">Bz</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">field</span><span class="p">)</span>
+    <span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+    <span class="n">spectrum</span> <span class="o">=</span> <span class="n">junction</span><span class="o">.</span><span class="n">spectrum</span><span class="p">(</span><span class="n">wide</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mV&quot;</span><span class="p">,</span> <span class="n">populations</span><span class="o">=</span><span class="s2">&quot;thermal&quot;</span><span class="p">)</span>
+    <span class="n">sf</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">lines</span><span class="p">(</span><span class="n">wide</span><span class="p">,</span> <span class="n">spectrum</span><span class="o">.</span><span class="n">dIdV</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> T&quot;</span><span class="p">,</span>
+                      <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Sample bias (mV)&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;dI/dV (nS)&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#0072b2&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">system</span><span class="o">.</span><span class="n">transitions</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;meV&quot;</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> T   0 → </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">&#39;f&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">&#39;energy&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> meV   W = </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">&#39;total&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">sign</span> <span class="o">*</span> <span class="n">t</span><span class="p">[</span><span class="s2">&quot;energy&quot;</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;grey&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">Bz</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">system</span><span class="o">.</span><span class="n">diagonalize</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>2 T   0 → 1   0.348 meV   W = 1.0000
+2 T   0 → 2   0.852 meV   W = 1.0000
+8 T   0 → 1   0.332 meV   W = 1.0000
+8 T   0 → 2   1.863 meV   W = 0.0115
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/03_tunneling-40-1.png"><img alt="Looking for a weak excitation above the crossing" src="../_images/03_tunneling-40-1.png" style="width: 100%;" /></a>
+<p>At 8 T the second excitation lies at 1.863 meV, yet the step is barely visible. The ground state is now mostly <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mo form="prefix">−</mo>
+  <mn>1</mn>
+</math> and the upper state mostly <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mo>+</mo>
+  <mn>1</mn>
+</math>. A single spin operator cannot connect pure projections that differ by two. The transverse anisotropy mixes them, leaving a small <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>S</mi>
+    <mi>z</mi>
+  </msub>
+</math> contribution. The strength falls from 1 to about 0.012.</p>
+<p><strong>Try it yourself.</strong> Set <code class="docutils literal notranslate"><span class="pre">E.set(0)</span></code> and repeat the last cell. What happens to the upper transition at 8 T? To check its strength even when it vanishes, use <code class="docutils literal notranslate"><span class="pre">system.transition_strength(atom.S,</span> <span class="pre">i=0,</span> <span class="pre">f=2)</span></code> inside the field loop.</p>
+</section>
+</section>
+
+
+<div class="turn"><a href="02_sweep.html">← Exploring magnetic-field dependence</a><a href="04_coupled_spins.html">Modeling coupled spins →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Simulating tunneling spectra</a><ul>
+<li><a class="reference internal" href="#identifying-the-spin-excitations">Identifying the spin excitations</a></li>
+<li><a class="reference internal" href="#placing-the-tip-above-the-atom">Placing the tip above the atom</a></li>
+<li><a class="reference internal" href="#calculating-the-current-and-differential-conductance">Calculating the current and differential conductance</a></li>
+<li><a class="reference internal" href="#following-the-populations-and-transition-rates">Following the populations and transition rates</a></li>
+<li><a class="reference internal" href="#separating-the-scattering-channels">Separating the scattering channels</a></li>
+<li><a class="reference internal" href="#changing-the-substrate-coupling-and-tip-polarization">Changing the substrate coupling and tip polarization</a></li>
+<li><a class="reference internal" href="#looking-for-a-weak-excitation-above-the-crossing">Looking for a weak excitation above the crossing</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

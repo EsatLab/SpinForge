@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Parameter sweeps &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Tunneling spectroscopy" href="junction.html" />
+    <link rel="prev" title="Recorded eigenstates" href="solution.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" >Tutorials</a><a href="../api.html" aria-current="page">API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="system.html">Quantum systems and interactions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site.html">Magnetic sites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="anisotropy.html">Anisotropy tensors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stevens.html">Stevens operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Operators and quantum states</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basis.html">Basis labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spaces.html">Local Hilbert spaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solution.html">Recorded eigenstates</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Parameter sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="junction.html">Tunneling spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dynamics.html">Switching and relaxation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting.html">Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="helpers.html">Fields and rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="units.html">Units and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Physical constants</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="module-spinforge.sweep">
+<span id="parameter-sweeps"></span><h1>Parameter sweeps<a class="headerlink" href="#module-spinforge.sweep" title="Link to this heading">¶</a></h1>
+<p>One-dimensional sweeps with optional eigenstate tracking by squared overlap.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.sweep.</span></span><span class="sig-name descname"><span class="pre">SweepResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">points</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult" title="Link to this definition">¶</a></dt>
+<dd><p>Store the spectra of a one-dimensional parameter sweep.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parameter</strong> (<a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Scalar parameter that sets the sweep coordinate and its working
+unit.</p></li>
+<li><p><strong>values</strong> (<em>iterable</em><em> of </em><em>float</em>) – Finite sweep coordinates in the working unit of the parameter, in
+evaluation order.</p></li>
+<li><p><strong>points</strong> (<em>sequence</em><em> of </em><a class="reference internal" href="solution.html#spinforge.core.solution.Solution" title="spinforge.core.solution.Solution"><em>Solution</em></a>) – One recorded eigensystem per coordinate in a common product basis.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Index the result as <code class="docutils literal notranslate"><span class="pre">sweep[k]</span></code> to evaluate any single-system observable
+at point k in energy order. The first axis of each numerical result indexes the sweep points.
+For multiplet weights, each dictionary value carries this axis.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#spinforge.sweep.SweepResult.name" title="Link to this definition">¶</a></dt>
+<dd><p>Sweep parameter name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.unit">
+<span class="sig-name descname"><span class="pre">unit</span></span><a class="headerlink" href="#spinforge.sweep.SweepResult.unit" title="Link to this definition">¶</a></dt>
+<dd><p>Working unit of the coordinate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.values">
+<span class="sig-name descname"><span class="pre">values</span></span><a class="headerlink" href="#spinforge.sweep.SweepResult.values" title="Link to this definition">¶</a></dt>
+<dd><p>Coordinates in evaluation order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.tracking">
+<span class="sig-name descname"><span class="pre">tracking</span></span><a class="headerlink" href="#spinforge.sweep.SweepResult.tracking" title="Link to this definition">¶</a></dt>
+<dd><p>Energy indices of tracked branches after calling <code class="docutils literal notranslate"><span class="pre">track_states()</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.overlaps">
+<span class="sig-name descname"><span class="pre">overlaps</span></span><a class="headerlink" href="#spinforge.sweep.SweepResult.overlaps" title="Link to this definition">¶</a></dt>
+<dd><p>Squared overlaps with the preceding point. The first row contains ones.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.plot">
+<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quantity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energies'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">states</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'meV'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.plot" title="Link to this definition">¶</a></dt>
+<dd><p>Plot selected eigenenergies against the sweep parameter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>quantity</strong> (<em>{'energies'</em><em>, </em><em>'excitation_energies'}</em><em>, </em><em>optional</em>) – Choose absolute energies or energies relative to the instantaneous
+ground state.</p></li>
+<li><p><strong>states</strong> (<em>sequence</em><em> of </em><em>int</em><em>, </em><em>optional</em>) – Indices of the eigenstates to display. Omit to include all states.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+<li><p><strong>**options</strong> (<em>keyword arguments</em>) – Pass labels, title, destination axes or figure, and style overrides
+to the plotting backend. See <code class="docutils literal notranslate"><span class="pre">plotting.configure</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Plot with the requested data. Call the backend’s display or export
+method to show or save it.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>matplotlib.axes.Axes or plotly.graph_objects.Figure</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.track_states">
+<span class="sig-name descname"><span class="pre">track_states</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.track_states" title="Link to this definition">¶</a></dt>
+<dd><p>Match adjacent eigenstates by maximizing the sum of squared overlaps.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer array [point, branch] giving the energy index of each
+branch. The first point defines the branch labels.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Inspect <code class="docutils literal notranslate"><span class="pre">overlaps</span></code> for ambiguous assignments. Arbitrary rotations
+within a degenerate subspace can change individual overlaps.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.energies">
+<span class="sig-name descname"><span class="pre">energies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.energies" title="Link to this definition">¶</a></dt>
+<dd><p>Read the energy levels at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Eigenenergies in the requested unit, one per state. The first axis
+indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.excitation_energies">
+<span class="sig-name descname"><span class="pre">excitation_energies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.excitation_energies" title="Link to this definition">¶</a></dt>
+<dd><p>Subtract the ground-state energy at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Excitation energies [point, state] in the requested unit.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.transition_energy">
+<span class="sig-name descname"><span class="pre">transition_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.transition_energy" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the signed energy change at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i</strong> (<em>int</em>) – Initial state or branch index, starting at zero.</p></li>
+<li><p><strong>f</strong> (<em>int</em>) – Final state or branch index, starting at zero.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>E_f − E_i in the requested unit. A positive value denotes
+excitation. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.transition_amplitude">
+<span class="sig-name descname"><span class="pre">transition_amplitude</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.transition_amplitude" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the transition matrix element at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p></li>
+<li><p><strong>i</strong> (<em>int</em>) – Initial state or branch index, starting at zero.</p></li>
+<li><p><strong>f</strong> (<em>int</em>) – Final state or branch index, starting at zero.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Amplitude ⟨f∣O∣i⟩ in the units of O. Its phase depends on the
+eigenvector phases. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.transition_probability">
+<span class="sig-name descname"><span class="pre">transition_probability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.transition_probability" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the squared transition matrix element at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p></li>
+<li><p><strong>i</strong> (<em>int</em>) – Initial state or branch index, starting at zero.</p></li>
+<li><p><strong>f</strong> (<em>int</em>) – Final state or branch index, starting at zero.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Strength ∣⟨f∣O∣i⟩∣² in squared operator units. This strength need
+not sum to one. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.expectation">
+<span class="sig-name descname"><span class="pre">expectation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.expectation" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the expectation value of an operator at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p></li>
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – State or branch index in the selected order, starting at zero.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Normalized occupations [state] shared across the sweep or [point,
+…, state] in the selected order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Mean Σₙ pₙ ⟨n∣O∣n⟩ in the units of O. Each input distribution gives
+one value. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.magnetic_moment">
+<span class="sig-name descname"><span class="pre">magnetic_moment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.magnetic_moment" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the magnetic moment of an eigenstate at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – State or branch index in the selected order, starting at zero.</p></li>
+<li><p><strong>site</strong> (<em>str</em><em> or </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a><em>, </em><em>optional</em>) – Site name or handle. Omit to sum the moments of all sites.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Local or total moment in μB with Cartesian components on the last
+axis. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.magnetization">
+<span class="sig-name descname"><span class="pre">magnetization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.magnetization" title="Link to this definition">¶</a></dt>
+<dd><p>Average the magnetic moment over the chosen spin populations at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – State or branch index in the selected order, starting at zero.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Normalized occupations [state] shared across the sweep or [point,
+…, state] in the selected order.</p></li>
+<li><p><strong>site</strong> (<em>str</em><em> or </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a><em>, </em><em>optional</em>) – Site name or handle. Omit to sum the moments of all sites.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Moment in μB per site or system, with x, y and z on the last axis. A
+bias series gives one vector per bias. The first axis indexes sweep
+points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.
+Electronic moments use −g⟨S⟩ in μB. Orbital and total electronic moments
+follow the same sign convention. Nuclear moments use +g⟨I⟩ μN/μB.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.correlation">
+<span class="sig-name descname"><span class="pre">correlation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">first</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">second</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connected</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.correlation" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the spin correlation between two sites at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>first</strong> (<em>str</em><em> or </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a>) – First site of the interacting pair.</p></li>
+<li><p><strong>second</strong> (<em>str</em><em> or </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a>) – Second site, distinct from the first.</p></li>
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – State or branch index in the selected order, starting at zero.</p></li>
+<li><p><strong>component</strong> (<em>str</em><em>, </em><em>optional</em>) – Cartesian pair such as ‘xz’ for S₁(x) S₂(z). Omit for the scalar
+product.</p></li>
+<li><p><strong>connected</strong> (<em>bool</em><em>, </em><em>optional</em>) – Subtract the product of the two mean projections for each component.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Normalized occupations [state] shared across the sweep or [point,
+…, state] in the selected order.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Scalar product ⟨S₁ · S₂⟩ or the selected Cartesian correlation in
+units of ħ² for each preparation. The first axis indexes sweep
+points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.total_spin">
+<span class="sig-name descname"><span class="pre">total_spin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">squared</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.total_spin" title="Link to this definition">¶</a></dt>
+<dd><p>Infer the effective total electronic spin from its second moment at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – State or branch index in the selected order, starting at zero.</p></li>
+<li><p><strong>squared</strong> (<em>bool</em><em>, </em><em>optional</em>) – Return ⟨S²⟩ in units of ħ² when true. Otherwise return the effective
+spin quantum number.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Normalized occupations [state] shared across the sweep or [point,
+…, state] in the selected order.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>S_eff satisfying S_eff(S_eff + 1) = ⟨(Σᵢ Sᵢ)²⟩, or the second moment
+itself. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.
+Anisotropy can mix multiplets, so S_eff may lie between allowed spin
+quantum numbers.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.multiplet_weights">
+<span class="sig-name descname"><span class="pre">multiplet_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.multiplet_weights" title="Link to this definition">¶</a></dt>
+<dd><p>Project the electronic spins onto total-spin multiplets at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – State or branch index in the selected order, starting at zero.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Normalized occupations [state] shared across the sweep or [point,
+…, state] in the selected order.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Probability for each total spin S, summed over its magnetic
+projections and all copies of that multiplet. Each array starts with
+the sweep coordinate axis.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict of float to ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.transition_strength">
+<span class="sig-name descname"><span class="pre">transition_strength</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.transition_strength" title="Link to this definition">¶</a></dt>
+<dd><p>Sum the three Cartesian transition strengths at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.OperatorVector" title="spinforge.core.operators.OperatorVector"><em>OperatorVector</em></a>) – Three Cartesian operators in the system basis, e.g. the spin on one
+site.</p></li>
+<li><p><strong>i</strong> (<em>int</em><em>, </em><em>optional</em>) – Initial state. Supply together with f.</p></li>
+<li><p><strong>f</strong> (<em>int</em><em>, </em><em>optional</em>) – Final state. Supply together with i.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Sum of ∣⟨f∣Oₐ∣i⟩∣² over x, y and z. Omit both indices for the full
+matrix with final and initial states on the last two axes. The first
+axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.thermal_populations">
+<span class="sig-name descname"><span class="pre">thermal_populations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'energy'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.thermal_populations" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the equilibrium occupations at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>order</strong> (<em>{'energy'</em><em>, </em><em>'tracked'}</em><em>, </em><em>optional</em>) – Sort by increasing energy at each point or follow branches from the
+first point. Call <code class="docutils literal notranslate"><span class="pre">track_states()</span></code> before selecting tracked order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Boltzmann probabilities proportional to exp(−Eₙ/kBT), normalized
+over the state axis. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.partition_function">
+<span class="sig-name descname"><span class="pre">partition_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.partition_function" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the canonical partition function at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>log</strong> (<em>bool</em><em>, </em><em>optional</em>) – Return ln Z to avoid overflow at low temperature.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dimensionless sum Z of Boltzmann factors or its natural logarithm.
+The energy zero is that of the Hamiltonian. The first axis indexes
+sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.internal_energy">
+<span class="sig-name descname"><span class="pre">internal_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.internal_energy" title="Link to this definition">¶</a></dt>
+<dd><p>Average the energy over the canonical ensemble at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Mean energy Σₙ pₙ Eₙ in the requested unit. The first axis indexes
+sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.free_energy">
+<span class="sig-name descname"><span class="pre">free_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.free_energy" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the Helmholtz free energy at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Free energy −kBT ln Z in the requested unit, including constant
+energy offsets. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.heat_capacity">
+<span class="sig-name descname"><span class="pre">heat_capacity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.heat_capacity" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the heat capacity at fixed magnetic field at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Energy variance divided by kB T² in eV/K per system. The first axis
+indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.entropy">
+<span class="sig-name descname"><span class="pre">entropy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.entropy" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the thermodynamic entropy at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Entropy −kB Σₙ pₙ ln pₙ in eV/K per system. The first axis indexes
+sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.susceptibility">
+<span class="sig-name descname"><span class="pre">susceptibility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-05</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.susceptibility" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the equilibrium response to a uniform magnetic field at each sweep point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>step</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Half-width of the central field difference in T. Reduce it to check
+convergence.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Tensor ∂Mₐ/∂Bᵦ in μB/T with the last two axes indexing the moment
+and field components. The first axis indexes sweep points.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Apply positive and negative Zeeman perturbations along each laboratory
+axis. Recalculate the eigenvectors and thermal populations at fixed
+temperature, holding other couplings fixed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.sweep.SweepResult.summary">
+<span class="sig-name descname"><span class="pre">summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.SweepResult.summary" title="Link to this definition">¶</a></dt>
+<dd><p>Describe the sweep coordinate and state tracking.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Range, unit, point count, Hilbert-space dimension and tracking
+status.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spinforge.sweep.run">
+<span class="sig-prename descclassname"><span class="pre">spinforge.sweep.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">apply</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.sweep.run" title="Link to this definition">¶</a></dt>
+<dd><p>Diagonalize the system along a single parameter axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>system</strong> (<a class="reference internal" href="system.html#spinforge.core.system.QuantumSystem" title="spinforge.core.system.QuantumSystem"><em>QuantumSystem</em></a>) – Spin system that supplies the Hamiltonian and site operators.</p></li>
+<li><p><strong>parameter</strong> (<a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Scalar parameter that sets the sweep coordinate and its working
+unit.</p></li>
+<li><p><strong>values</strong> (<em>iterable</em><em> of </em><em>float</em>) – Finite sweep coordinates in the working unit of the parameter, in
+evaluation order.</p></li>
+<li><p><strong>apply</strong> (<em>callable</em><em>, </em><em>optional</em>) – Call <code class="docutils literal notranslate"><span class="pre">apply(system,</span> <span class="pre">value)</span></code> on a working copy after setting the
+parameter at each point. Preserve site order and local spaces.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Energies, eigenvectors and magnetic factors at each coordinate. The
+sweep restores the original parameter value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#spinforge.sweep.SweepResult" title="spinforge.sweep.SweepResult">SweepResult</a></p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>The callback operates on a copy. Use the system passed to the callback
+when changing site properties.</p>
+</dd></dl>
+
+</section>
+
+
+<div class="turn"><a href="solution.html">← Recorded eigenstates</a><a href="junction.html">Tunneling spectroscopy →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Parameter sweeps</a><ul>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult"><code class="docutils literal notranslate"><span class="pre">SweepResult</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.name"><code class="docutils literal notranslate"><span class="pre">SweepResult.name</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.unit"><code class="docutils literal notranslate"><span class="pre">SweepResult.unit</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.values"><code class="docutils literal notranslate"><span class="pre">SweepResult.values</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.tracking"><code class="docutils literal notranslate"><span class="pre">SweepResult.tracking</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.overlaps"><code class="docutils literal notranslate"><span class="pre">SweepResult.overlaps</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.plot"><code class="docutils literal notranslate"><span class="pre">SweepResult.plot()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.track_states"><code class="docutils literal notranslate"><span class="pre">SweepResult.track_states()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.energies"><code class="docutils literal notranslate"><span class="pre">SweepResult.energies()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.excitation_energies"><code class="docutils literal notranslate"><span class="pre">SweepResult.excitation_energies()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.transition_energy"><code class="docutils literal notranslate"><span class="pre">SweepResult.transition_energy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.transition_amplitude"><code class="docutils literal notranslate"><span class="pre">SweepResult.transition_amplitude()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.transition_probability"><code class="docutils literal notranslate"><span class="pre">SweepResult.transition_probability()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.expectation"><code class="docutils literal notranslate"><span class="pre">SweepResult.expectation()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.magnetic_moment"><code class="docutils literal notranslate"><span class="pre">SweepResult.magnetic_moment()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.magnetization"><code class="docutils literal notranslate"><span class="pre">SweepResult.magnetization()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.correlation"><code class="docutils literal notranslate"><span class="pre">SweepResult.correlation()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.total_spin"><code class="docutils literal notranslate"><span class="pre">SweepResult.total_spin()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.multiplet_weights"><code class="docutils literal notranslate"><span class="pre">SweepResult.multiplet_weights()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.transition_strength"><code class="docutils literal notranslate"><span class="pre">SweepResult.transition_strength()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.thermal_populations"><code class="docutils literal notranslate"><span class="pre">SweepResult.thermal_populations()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.partition_function"><code class="docutils literal notranslate"><span class="pre">SweepResult.partition_function()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.internal_energy"><code class="docutils literal notranslate"><span class="pre">SweepResult.internal_energy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.free_energy"><code class="docutils literal notranslate"><span class="pre">SweepResult.free_energy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.heat_capacity"><code class="docutils literal notranslate"><span class="pre">SweepResult.heat_capacity()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.entropy"><code class="docutils literal notranslate"><span class="pre">SweepResult.entropy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.susceptibility"><code class="docutils literal notranslate"><span class="pre">SweepResult.susceptibility()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.sweep.SweepResult.summary"><code class="docutils literal notranslate"><span class="pre">SweepResult.summary()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spinforge.sweep.run"><code class="docutils literal notranslate"><span class="pre">run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>

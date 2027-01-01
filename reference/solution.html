@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Recorded eigenstates &#8212; SpinForge</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=649a27d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=fb9458d3" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=ae2fa6c9" />
+    <script src="../_static/documentation_options.js?v=cc929139"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/site.js?v=bef055e2"></script>
+    <link rel="icon" href="../_static/spinforge.webp"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Parameter sweeps" href="sweep.html" />
+    <link rel="prev" title="Local Hilbert spaces" href="spaces.html" />
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+
+
+  </head><body>
+<header><div class="top">
+<a class="brand" href="../index.html"><img src="../_static/spinforge.webp" alt="">SpinForge <small>0.8.1</small></a>
+<nav><a href="../start.html" >Getting started</a><a href="../concept.html" >Concept</a><a href="../tutorials.html" >Tutorials</a><a href="../api.html" aria-current="page">API reference</a></nav>
+<form action="../search.html" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+
+<div class="frame ">
+
+<aside><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concept.html">Concept</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="system.html">Quantum systems and interactions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site.html">Magnetic sites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="anisotropy.html">Anisotropy tensors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stevens.html">Stevens operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Operators and quantum states</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basis.html">Basis labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spaces.html">Local Hilbert spaces</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Recorded eigenstates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sweep.html">Parameter sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="junction.html">Tunneling spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dynamics.html">Switching and relaxation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting.html">Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="helpers.html">Fields and rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="units.html">Units and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constants.html">Physical constants</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+
+<main role="main">
+
+  <section id="module-spinforge.core.solution">
+<span id="recorded-eigenstates"></span><h1>Recorded eigenstates<a class="headerlink" href="#module-spinforge.core.solution" title="Link to this heading">¶</a></h1>
+<p>Immutable records for parameter sweeps and the current Hamiltonian.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">spinforge.core.solution.</span></span><span class="sig-name descname"><span class="pre">Solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">magnetic_terms</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution" title="Link to this definition">¶</a></dt>
+<dd><p>Record a single diagonalization at fixed parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>ndarray</em>) – Ordered eigenenergies in eV.</p></li>
+<li><p><strong>vectors</strong> (<em>ndarray</em>) – Eigenvectors as columns in the product basis.</p></li>
+<li><p><strong>basis</strong> (<a class="reference internal" href="basis.html#spinforge.core.basis.Basis" title="spinforge.core.basis.Basis"><em>Basis</em></a>) – Ordered basis for the matrix or state coefficients.</p></li>
+<li><p><strong>magnetic_terms</strong> (<em>tuple</em>) – Site names, angular momenta and signed Zeeman tensors in eV/T.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.composition">
+<span class="sig-name descname"><span class="pre">composition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.composition" title="Link to this definition">¶</a></dt>
+<dd><p>Rank product states by their weight in one eigenstate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em>) – Zero-based eigenstate index. State 0 is the ground state in energy
+order.</p></li>
+<li><p><strong>threshold</strong> (<em>float</em><em>, </em><em>optional</em>) – Minimum probability to retain, between zero and one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Basis labels and probabilities ∣⟨b∣n⟩∣² in descending order.
+Filtering preserves the original probabilities.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict of str to float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.correlation">
+<span class="sig-name descname"><span class="pre">correlation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">first</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">second</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connected</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.correlation" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the spin correlation between two sites.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>first</strong> (<em>str</em><em> or </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a>) – First site of the interacting pair.</p></li>
+<li><p><strong>second</strong> (<em>str</em><em> or </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a>) – Second site, distinct from the first.</p></li>
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – Zero-based eigenstate index. State 0 is the ground state in energy
+order.</p></li>
+<li><p><strong>component</strong> (<em>str</em><em>, </em><em>optional</em>) – Cartesian pair such as ‘xz’ for S₁(x) S₂(z). Omit for the scalar
+product.</p></li>
+<li><p><strong>connected</strong> (<em>bool</em><em>, </em><em>optional</em>) – Subtract the product of the two mean projections for each component.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Occupation probabilities in energy order. The last axis spans all
+eigenstates. Each distribution must sum to one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Scalar product ⟨S₁ · S₂⟩ or the selected Cartesian correlation in
+units of ħ² for each preparation.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.eigenvectors">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">eigenvectors</span></span><a class="headerlink" href="#spinforge.core.solution.Solution.eigenvectors" title="Link to this definition">¶</a></dt>
+<dd><p>Read the eigenvectors in order of increasing energy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Read-only matrix U with product states as rows and eigenstates as
+columns.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.energies">
+<span class="sig-name descname"><span class="pre">energies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.energies" title="Link to this definition">¶</a></dt>
+<dd><p>Read the energy levels.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Eigenenergies in the requested unit, one per state.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.entropy">
+<span class="sig-name descname"><span class="pre">entropy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.entropy" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the thermodynamic entropy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Entropy −kB Σₙ pₙ ln pₙ in eV/K per system.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.expectation">
+<span class="sig-name descname"><span class="pre">expectation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.expectation" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the expectation value of an operator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p></li>
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – Zero-based eigenstate index. State 0 is the ground state in energy
+order.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Occupation probabilities in energy order. The last axis spans all
+eigenstates. Each distribution must sum to one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Mean Σₙ pₙ ⟨n∣O∣n⟩ in the units of O. Each input distribution gives
+one value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>scalar or ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.free_energy">
+<span class="sig-name descname"><span class="pre">free_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.free_energy" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the Helmholtz free energy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Free energy −kBT ln Z in the requested unit, including constant
+energy offsets.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.heat_capacity">
+<span class="sig-name descname"><span class="pre">heat_capacity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.heat_capacity" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the heat capacity at fixed magnetic field.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Energy variance divided by kB T² in eV/K per system.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.internal_energy">
+<span class="sig-name descname"><span class="pre">internal_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.internal_energy" title="Link to this definition">¶</a></dt>
+<dd><p>Average the energy over the canonical ensemble.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Mean energy Σₙ pₙ Eₙ in the requested unit.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.magnetic_moment">
+<span class="sig-name descname"><span class="pre">magnetic_moment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.magnetic_moment" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the magnetic moment of an eigenstate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – Zero-based eigenstate index. State 0 is the ground state in energy
+order.</p></li>
+<li><p><strong>site</strong> (<em>str</em><em> or </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a><em>, </em><em>optional</em>) – Site name or handle. Omit to sum the moments of all sites.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Local or total moment in μB with Cartesian components on the last
+axis.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.magnetization">
+<span class="sig-name descname"><span class="pre">magnetization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.magnetization" title="Link to this definition">¶</a></dt>
+<dd><p>Average the magnetic moment over the chosen spin populations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – Zero-based eigenstate index. State 0 is the ground state in energy
+order.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Occupation probabilities in energy order. The last axis spans all
+eigenstates. Each distribution must sum to one.</p></li>
+<li><p><strong>site</strong> (<em>str</em><em> or </em><a class="reference internal" href="site.html#spinforge.core.site.QuantumObject" title="spinforge.core.site.QuantumObject"><em>QuantumObject</em></a><em>, </em><em>optional</em>) – Site name or handle. Omit to sum the moments of all sites.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Moment in μB per site or system, with x, y and z on the last axis. A
+bias series gives one vector per bias.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.
+Electronic moments use −g⟨S⟩ in μB. Orbital and total electronic moments
+follow the same sign convention. Nuclear moments use +g⟨I⟩ μN/μB.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.multiplet_weights">
+<span class="sig-name descname"><span class="pre">multiplet_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.multiplet_weights" title="Link to this definition">¶</a></dt>
+<dd><p>Project the electronic spins onto total-spin multiplets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – Zero-based eigenstate index. State 0 is the ground state in energy
+order.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Occupation probabilities in energy order. The last axis spans all
+eigenstates. Each distribution must sum to one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Probability for each total spin S, summed over its magnetic
+projections and all copies of that multiplet.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict of float to scalar or ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.operator_in_eigenbasis">
+<span class="sig-name descname"><span class="pre">operator_in_eigenbasis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.operator_in_eigenbasis" title="Link to this definition">¶</a></dt>
+<dd><p>Transform an operator to the energy eigenbasis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the full product basis.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matrix U† O U with entry [f, i] equal to ⟨f∣O∣i⟩.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator">Operator</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.partition_function">
+<span class="sig-name descname"><span class="pre">partition_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.partition_function" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the canonical partition function.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>log</strong> (<em>bool</em><em>, </em><em>optional</em>) – Return ln Z to avoid overflow at low temperature.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dimensionless sum Z of Boltzmann factors or its natural logarithm.
+The energy zero is that of the Hamiltonian.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.state">
+<span class="sig-name descname"><span class="pre">state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.state" title="Link to this definition">¶</a></dt>
+<dd><p>Extract one eigenstate as a ket.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n</strong> (<em>int</em>) – Zero-based eigenstate index in ascending energy order.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Product-basis amplitudes with the state index and energy in eV.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="operators.html#spinforge.core.operators.Ket" title="spinforge.core.operators.Ket">Ket</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.susceptibility">
+<span class="sig-name descname"><span class="pre">susceptibility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-05</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.susceptibility" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the equilibrium response to a uniform magnetic field.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>step</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Half-width of the central field difference in T. Reduce it to check
+convergence.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Tensor ∂Mₐ/∂Bᵦ in μB/T with the last two axes indexing the moment
+and field components.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Apply positive and negative Zeeman perturbations along each laboratory
+axis. Recalculate the eigenvectors and thermal populations at fixed
+temperature, holding other couplings fixed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.thermal_populations">
+<span class="sig-name descname"><span class="pre">thermal_populations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temperature</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.thermal_populations" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the equilibrium occupations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a>) – Absolute temperature in K. Use a positive value.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Boltzmann probabilities proportional to exp(−Eₙ/kBT), normalized
+over the state axis.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.total_spin">
+<span class="sig-name descname"><span class="pre">total_spin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">squared</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">populations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.total_spin" title="Link to this definition">¶</a></dt>
+<dd><p>Infer the effective total electronic spin from its second moment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state</strong> (<em>int</em><em>, </em><em>optional</em>) – Zero-based eigenstate index. State 0 is the ground state in energy
+order.</p></li>
+<li><p><strong>squared</strong> (<em>bool</em><em>, </em><em>optional</em>) – Return ⟨S²⟩ in units of ħ² when true. Otherwise return the effective
+spin quantum number.</p></li>
+<li><p><strong>temperature</strong> (<em>float</em><em> or </em><a class="reference internal" href="units.html#spinforge.core.units.Parameter" title="spinforge.core.units.Parameter"><em>Parameter</em></a><em>, </em><em>optional</em>) – Absolute temperature in K. Use a positive value.</p></li>
+<li><p><strong>populations</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Occupation probabilities in energy order. The last axis spans all
+eigenstates. Each distribution must sum to one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>S_eff satisfying S_eff(S_eff + 1) = ⟨(Σᵢ Sᵢ)²⟩, or the second moment
+itself.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or ndarray</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Choose exactly one of state, temperature or populations. Population
+arrays describe incoherent mixtures diagonal in the energy basis.
+Anisotropy can mix multiplets, so S_eff may lie between allowed spin
+quantum numbers.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.transition_amplitude">
+<span class="sig-name descname"><span class="pre">transition_amplitude</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.transition_amplitude" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the transition matrix element.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p></li>
+<li><p><strong>i</strong> (<em>int</em>) – Initial eigenstate index, starting at zero.</p></li>
+<li><p><strong>f</strong> (<em>int</em>) – Final eigenstate index, starting at zero.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Amplitude ⟨f∣O∣i⟩ in the units of O. Its phase depends on the
+eigenvector phases.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>complex</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.transition_energy">
+<span class="sig-name descname"><span class="pre">transition_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'eV'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.transition_energy" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the signed energy change.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>i</strong> (<em>int</em>) – Initial eigenstate index, starting at zero.</p></li>
+<li><p><strong>f</strong> (<em>int</em>) – Final eigenstate index, starting at zero.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>E_f − E_i in the requested unit. A positive value denotes
+excitation.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.transition_probability">
+<span class="sig-name descname"><span class="pre">transition_probability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.transition_probability" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the squared transition matrix element.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.Operator" title="spinforge.core.operators.Operator"><em>Operator</em></a>) – Operator in the same basis as the state.</p></li>
+<li><p><strong>i</strong> (<em>int</em>) – Initial eigenstate index, starting at zero.</p></li>
+<li><p><strong>f</strong> (<em>int</em>) – Final eigenstate index, starting at zero.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Strength ∣⟨f∣O∣i⟩∣² in squared operator units. This strength need
+not sum to one.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.transition_strength">
+<span class="sig-name descname"><span class="pre">transition_strength</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.transition_strength" title="Link to this definition">¶</a></dt>
+<dd><p>Sum the three Cartesian transition strengths.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.OperatorVector" title="spinforge.core.operators.OperatorVector"><em>OperatorVector</em></a>) – Three Cartesian operators in the system basis, e.g. the spin on one
+site.</p></li>
+<li><p><strong>i</strong> (<em>int</em><em>, </em><em>optional</em>) – Initial state. Supply together with f.</p></li>
+<li><p><strong>f</strong> (<em>int</em><em>, </em><em>optional</em>) – Final state. Supply together with i.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Sum of ∣⟨f∣Oₐ∣i⟩∣² over x, y and z. Omit both indices for the full
+matrix with final and initial states on the last two axes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float or ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spinforge.core.solution.Solution.transitions">
+<span class="sig-name descname"><span class="pre">transitions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'meV'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#spinforge.core.solution.Solution.transitions" title="Link to this definition">¶</a></dt>
+<dd><p>List inelastic transitions out of a chosen eigenstate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operator</strong> (<a class="reference internal" href="operators.html#spinforge.core.operators.OperatorVector" title="spinforge.core.operators.OperatorVector"><em>OperatorVector</em></a>) – Three Cartesian operators in the system basis, e.g. the spin on one
+site.</p></li>
+<li><p><strong>i</strong> (<em>int</em><em>, </em><em>optional</em>) – Initial eigenstate index, starting at zero.</p></li>
+<li><p><strong>threshold</strong> (<em>float</em><em>, </em><em>optional</em>) – Include transitions with summed strength strictly above this
+nonnegative cutoff.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit for the result, e.g. ‘eV’, ‘meV’, ‘ueV’, ‘neV’ or ‘J’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per final state in index order. Fields i, f and energy give
+the indices and signed E_f − E_i. Fields x, y and z give squared
+matrix elements and total gives their sum.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>structured ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+<div class="turn"><a href="spaces.html">← Local Hilbert spaces</a><a href="sweep.html">Parameter sweeps →</a></div>
+</main>
+<aside class="right"><ul>
+<li><a class="reference internal" href="#">Recorded eigenstates</a><ul>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution"><code class="docutils literal notranslate"><span class="pre">Solution</span></code></a><ul>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.composition"><code class="docutils literal notranslate"><span class="pre">Solution.composition()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.correlation"><code class="docutils literal notranslate"><span class="pre">Solution.correlation()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.eigenvectors"><code class="docutils literal notranslate"><span class="pre">Solution.eigenvectors</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.energies"><code class="docutils literal notranslate"><span class="pre">Solution.energies()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.entropy"><code class="docutils literal notranslate"><span class="pre">Solution.entropy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.expectation"><code class="docutils literal notranslate"><span class="pre">Solution.expectation()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.free_energy"><code class="docutils literal notranslate"><span class="pre">Solution.free_energy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.heat_capacity"><code class="docutils literal notranslate"><span class="pre">Solution.heat_capacity()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.internal_energy"><code class="docutils literal notranslate"><span class="pre">Solution.internal_energy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.magnetic_moment"><code class="docutils literal notranslate"><span class="pre">Solution.magnetic_moment()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.magnetization"><code class="docutils literal notranslate"><span class="pre">Solution.magnetization()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.multiplet_weights"><code class="docutils literal notranslate"><span class="pre">Solution.multiplet_weights()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.operator_in_eigenbasis"><code class="docutils literal notranslate"><span class="pre">Solution.operator_in_eigenbasis()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.partition_function"><code class="docutils literal notranslate"><span class="pre">Solution.partition_function()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.state"><code class="docutils literal notranslate"><span class="pre">Solution.state()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.susceptibility"><code class="docutils literal notranslate"><span class="pre">Solution.susceptibility()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.thermal_populations"><code class="docutils literal notranslate"><span class="pre">Solution.thermal_populations()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.total_spin"><code class="docutils literal notranslate"><span class="pre">Solution.total_spin()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.transition_amplitude"><code class="docutils literal notranslate"><span class="pre">Solution.transition_amplitude()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.transition_energy"><code class="docutils literal notranslate"><span class="pre">Solution.transition_energy()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.transition_probability"><code class="docutils literal notranslate"><span class="pre">Solution.transition_probability()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.transition_strength"><code class="docutils literal notranslate"><span class="pre">Solution.transition_strength()</span></code></a></li>
+<li><a class="reference internal" href="#spinforge.core.solution.Solution.transitions"><code class="docutils literal notranslate"><span class="pre">Solution.transitions()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</aside>
+</div>
+<footer>SpinForge 0.8.1 &nbsp; · &nbsp; <a href="../genindex.html">General index</a> &nbsp; · &nbsp; <a href="../index.html#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>
+  </body>
+</html>
