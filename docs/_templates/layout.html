@@ -1,0 +1,30 @@
+{% extends "!layout.html" %}
+{% block extrahead %}
+<script>document.documentElement.dataset.mode=localStorage.getItem('sf-mode')||'light'</script>
+{% if pagename == 'index' %}<script src="{{ pathto('_static/plotly.min.js',1) }}"></script>{% endif %}
+{% endblock %}
+{% block relbar1 %}{% endblock %}
+{% block relbar2 %}{% endblock %}
+{% block header %}
+<header><div class="top">
+<a class="brand" href="{{ pathto('index') }}"><img src="{{ pathto('_static/spinforge.webp',1) }}" alt="">SpinForge <small>{{ release }}</small></a>
+<nav>{% for label, page in sections %}<a href="{{ pathto(page) }}" {% if pagename==page or (pagename.startswith('learn/') and page=='tutorials') or (pagename.startswith('reference/') and page=='api') %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<form action="{{ pathto('search') }}" role="search"><input type="search" name="q" placeholder="Search docs" aria-label="Search documentation"></form>
+<button id="mode" title="Switch color theme" aria-label="Switch color theme">◐</button>
+</div></header>
+{% endblock %}
+{% block content %}
+<div class="frame {% if pagename == 'index' %}home{% endif %}">
+{% if pagename != 'index' %}
+<aside>{{ toctree(maxdepth=2,collapse=True,includehidden=True,titles_only=True) }}</aside>
+{% endif %}
+<main role="main">
+{% block body %}{% endblock %}
+{% if pagename != 'index' %}<div class="turn">{% if prev %}<a href="{{ prev.link }}">← {{ prev.title }}</a>{% endif %}{% if next %}<a href="{{ next.link }}">{{ next.title }} →</a>{% endif %}</div>{% endif %}
+</main>
+{% if pagename != 'index' %}<aside class="right">{{ toc }}</aside>{% endif %}
+</div>
+{% endblock %}
+{% block footer %}<footer>SpinForge {{ release }} &nbsp; · &nbsp; <a href="{{ pathto('genindex') }}">General index</a> &nbsp; · &nbsp; <a href="{{ '' if pagename == 'index' else pathto('index') }}#method-references">Method references</a> · <a href="https://github.com/EsatLab/SpinForge">GitHub</a>
+<div>© 2027 Taner Esat · <a href="http://www.esat-lab.com/">Esat Lab</a> · <a href="https://www.fz-juelich.de/en/pgi/pgi-3">PGI-3</a> · <a href="https://www.fz-juelich.de/en">Forschungszentrum Jülich</a></div>
+</footer>{% endblock %}
